@@ -1,0 +1,550 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <title>Esports</title>
+  <!-- Añade esto en el <head> para importar la fuente -->
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@200;300&display=swap" rel="stylesheet">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<style>
+  body {
+    font-family: 'Helvetica Neue', Helvetica, Arial, sans-serif;
+    margin: 20px;
+    background-color:#DDE8EB;
+    color:#111;
+  }
+
+  
+  h1 {
+    text-align: left;
+    font-family: 'JetBrains Mono', monospace;
+    font-weight: 200; /* extra light */
+    font-size: 50px;
+    color: #000;
+    text-transform: uppercase;
+    margin-top: 20px;
+    margin-bottom: 0px; /* casi tocando la línea */
+  }
+
+hr.title-line {
+    position: fixed;       /* fija en la ventana mientras haces scroll */
+    top: 80px;             /* ajusta según el tamaño del h1 */
+    left: 0;               /* desde la izquierda de la ventana */
+    width: 100vw;          /* ancho completo de la ventana */
+    border: none;          /* sin borde por defecto */
+    height: 1px;           /* grosor de la línea */
+    background-color: #444; 
+    z-index: 1000;         /* encima del resto de elementos */
+}
+
+
+
+
+
+
+/* Contenedor principal: izquierda grande, derecha scrollable */
+.noticias-container {
+  display: flex;
+  gap: 40px;
+  align-items: flex-start;
+  padding-top: 30px; /* espacio debajo del h1 y la línea */
+}
+
+.noticia-principal {
+  flex: 2;
+  background-color: #EFF4F6;
+  border: 1px solid #ccc;
+  border-radius: 12px;
+  padding: 20px;
+  box-shadow: 0 6px 15px rgba(0,0,0,0.1);
+  transition: transform 0.3s, box-shadow 0.3s;
+  position: relative;
+}
+.noticia-principal:hover {
+  transform: translateY(-5px) scale(1.02);
+  box-shadow: 0 12px 25px rgba(0,0,0,0.2);
+}
+
+.noticias-laterales {
+  flex: 1;
+  max-height: 80vh;
+  overflow-y: auto;
+  padding-right: 10px;
+  padding-bottom: 60px; /* espacio debajo de la última noticia */
+  border-left: 2px solid #ddd;
+  box-sizing: border-box; /* importante para que padding funcione dentro del scroll */
+}
+
+.noticia-lateral {
+  position: relative; /* para colocar la flecha absoluta */
+  background-color: #EFF4F6;
+  border: 1px solid #ddd;
+  border-radius: 10px;
+  padding: 15px;
+  margin-bottom: 40px;
+  transition: transform 0.2s, box-shadow 0.2s;
+}
+
+.noticia-lateral:hover {
+  transform: translateY(-5px) scale(1.02);
+  box-shadow: 0 10px 20px rgba(0,0,0,0.15);
+}
+
+.noticia-lateral:last-child {
+  margin-bottom: 0;
+}
+
+/* Scroll bonito */
+.noticias-laterales::-webkit-scrollbar {
+  width: 8px;
+}
+.noticias-laterales::-webkit-scrollbar-thumb {
+  background: #bbb;
+  border-radius: 4px;
+}
+.noticias-laterales::-webkit-scrollbar-track {
+  background: #f0f0f0;
+}
+
+/* Bloque superior de noticia: título + imagen */
+.noticia-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 15px;
+}
+
+.noticia-top h2,
+.noticia-top h3 {
+  flex: 1;
+  margin: 0;
+  font-weight: 600;
+  color: #1a1a1a;
+}
+
+.noticia-top img {
+  width: 165px;
+  height: 230px;
+  object-fit: cover;
+  border-radius: 6px;
+}
+
+/* Flecha visible en la esquina superior derecha */
+.flecha {
+  position: absolute;   /* ahora se ancla al recuadro */
+  top: 10px;            /* separado un poco del borde superior */
+  right: 10px;          /* separado un poco del borde derecho */
+  width: 35px;
+  height: 35px;
+  border: 2px solid #444;
+  border-radius: 50%;
+  background-color: #fff;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: transform 0.3s, border-color 0.3s, background-color 0.3s;
+  z-index: 10;
+}
+
+
+.flecha::after {
+  content: '';
+  width: 10px;
+  height: 10px;
+  border-left: 2px solid #444;
+  border-bottom: 2px solid #444;
+  transform: rotate(-45deg);
+}
+
+.flecha:hover {
+  transform: scale(1.2) rotate(-45deg);
+  border-color: #000;
+  background-color: #eee;
+}
+
+.flecha.rotada {
+  transform: rotate(180deg) scale(1.2);
+  border-color: #000;
+}
+  
+
+  .descripcion-larga { display: none; margin-top: 10px; color: #333; line-height: 1.6; }
+  .descripcion-corta { margin: 0 0 10px 0; color: #444; }
+
+  .modal-overlay {
+  position: fixed; 
+  top: 0; 
+  left: 0;
+  width: 100%; 
+  height: 100%;
+  background: rgba(0,0,0,0.5); /* ligeramente más oscuro para resaltar */
+  backdrop-filter: blur(6px); /* un poco más de blur */
+  display: none; 
+  justify-content: center; 
+  align-items: center; 
+  z-index: 2000;
+  transition: opacity 0.3s ease;
+}
+
+.modal-content {
+  background: #fff; 
+  border-radius: 20px; /* más redondeado */
+  padding: 30px; /* más espacio */
+  max-width: 600px; 
+  width: 50%; 
+  max-height: 85vh; 
+  overflow-y: auto;
+  box-shadow: 0 15px 40px rgba(0,0,0,0.2); /* sombra más suave y grande */
+  position: relative;
+  animation: fadeScaleIn 0.35s ease forwards;
+}
+
+@keyframes fadeScaleIn {
+  from { transform: scale(0.85); opacity: 0; }
+  to { transform: scale(1); opacity: 1; }
+}
+
+.modal-close {
+  position: absolute; 
+  top: 12px; 
+  right: 15px;
+  font-size: 24px; 
+  cursor: pointer; 
+  font-weight: bold; 
+  color: #111;
+  transition: color 0.2s;
+}
+
+.modal-close:hover {
+  color: #555;
+}
+
+#modal-title {
+  margin-bottom: 15px; 
+  font-size: 22px; 
+  font-weight: 700; 
+  color: #222;
+}
+
+#modal-larga {
+  line-height: 1.7; 
+  color: #333; 
+  font-size: 16px;
+}
+
+  #btnInicio {
+    position: fixed; bottom: 20px; right: 20px;
+    background-color: #222; color: white; border: none;
+    padding: 12px 18px; border-radius: 8px; font-size: 14px;
+    cursor: pointer; z-index: 1000;
+  }
+
+  #btnInicio:hover { background-color: #555; }
+
+/* Adaptación a móviles */
+@media (max-width: 768px) {
+  h1 {
+    font-size: 32px;  /* título más pequeño */
+    text-align: center;
+  }
+
+  hr.title-line {
+    top: 60px; /* baja la línea para ajustarse al nuevo tamaño */
+  }
+
+  .noticias-container {
+    flex-direction: column; /* en lugar de lado a lado, se apilan */
+    gap: 20px;
+  }
+
+  .noticia-principal,
+  .noticia-lateral {
+    flex: none;
+    width: 100%;  /* que ocupen todo el ancho */
+    margin: 0 auto;
+  }
+
+  .noticia-top {
+    flex-direction: column; /* título arriba, imagen abajo */
+    align-items: flex-start;
+  }
+
+  .noticia-top img {
+    width: 100%;
+    height: auto;  /* que no se deforme en pantallas pequeñas */
+  }
+
+  .noticias-laterales {
+    max-height: unset; /* quitar límite de altura en móvil */
+    border-left: none;
+    padding-right: 0;
+  }
+
+  .modal-content {
+    width: 90%;   /* ventana modal más ancha en móviles */
+    max-width: none;
+  }
+
+
+}
+#btnInicio {
+  position: fixed;
+  bottom: 20px;
+  right: 20px;
+  background-color: #95daff;
+  color: rgb(0, 0, 0);
+  padding: 12px 18px;
+  border-radius: 8px;
+  font-size: 14px;
+  cursor: pointer;
+  z-index: 1000;
+  text-decoration: none;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+#btnInicio:hover {
+  background-color: #95daff;
+}
+</style>
+
+
+
+
+</head>
+<body>
+
+  <h1>Esports</h1>
+  <hr class="title-line">
+
+  <div class="noticias-container">
+  
+  
+  
+    <div class="noticia noticia-principal">
+ 
+ 
+     <!-- Bloque superior: título + imagen -->
+       <div class="noticia-top">
+       <h2><b>Carlos Alocén pateix una nova ruptura del lligament creuat amb el Gran Canaria</b></h2>
+       <img src="https://e01-xlk-ue-marca.uecdn.es/uploads/2024/11/08/672e1eb87b722.jpeg" alt="Crecimiento económico">
+      </div>
+    
+      <!-- Header con la flecha -->
+       <div class="noticia-header" onclick="abrirModal(this)">
+       <span class="flecha"></span>
+      </div>
+
+      <!-- Descripción corta -->
+       <p class="descripcion-corta">
+      El base Carlos Alocén, que estava tenint una temporada estable, ha patit una lesió greu de genoll. El club confirma operació i baixa prolongada.</p>     
+     
+     
+     
+     <!-- Descripción larga (oculta hasta abrir modal) -->
+      <div class="descripcion-larga">
+        <p>Carlos Alocén va caure lesionat de forma preocupant al partit de la Lliga Endesa jugat dimecres passat, quan en una acció defensiva va notar un cop al genoll dret. Les primeres proves mèdiques han confirmat que es tracta d’una ruptura del lligament creuat anterior, una lesió de considerable gravetat que l’allunyarà dels terrenys de joc durant diversos mesos. </p>    
+        <p>El jugador ha compartit a les seves xarxes que la notícia li ha colpit emocionalment, ja que es trobava en un moment destacat de la seva carrera. Ha manifestat que malgrat la tristesa, no pensa abandonar i es compromet amb la rehabilitació per tornar més fort</p>
+        <p>Des del club, han anunciat que Alocén serà operat tan aviat com la inflamació disminueixi, i que seguirà un programa de recuperació amb fisioteràpia intensiva i entrenaments adaptats. Estimen que la baixa serà d’almenys 6-8 mesos segons l’avanç del procés de recuperació.</p>
+        <p>Els aficionats han respost amb missatges de suport, destacant la seva entrega i qualitat com a base. Es recorda que aquesta no és la primera vegada que Alocén afronta lesions greus, la qual cosa fa que la recuperació sigui també psicològicament exigent.</p>
+        <p><i>Font: notícia redactada per Laia Caballé mitjançant altres notícies publicades.</i></p>
+      </div>
+
+
+    </div>
+
+
+    <!-- NOTICIA 2 -->
+    <div class="noticia noticia-lateral">
+     <!-- Bloque superior: título + imagen -->
+     <div class="noticia-top">
+        <h3><b>Futbol: Moviment per limitar la quantitat de partits en una temporada</b></h3>
+        <img src=https://static01.nyt.com/images/2021/06/09/sports/12euros-fatigue-ES-1/09euros-fatigue1-superJumbo.jpg>
+     </div>   
+    
+     <!-- Header con la flecha -->
+       <div class="noticia-header" onclick="abrirModal(this)">
+       <span class="flecha"></span>
+      </div>
+     
+    
+     <!-- Descripción corta -->
+        <p class="descripcion-corta">
+        Jugadors com Carvajal, Rodri o membres del FC Barcelona reclamen més descans entre partits i que s’escolti la salut dels futbolistes davant un calendari exhaustiu.</p>      
+     <!-- Descripción larga -->
+      <div class="descripcion-larga">
+       <p>Diversos futbolistes de primer nivell han començat a fer públic el seu malestar pel nombre excessiu de partits que cada temporada se’ls exigeix. El problema no és només jugar molt, sinó tenir poc temps de recuperació entre trobades, consideren ells. Segons aquestes veus, això eleva el risc de lesions i afecta el rendiment.</p>       <p>Consideren que molts clubs abusen del calendari: dobletes de camps, tornejos internacionals constants i desplaçaments extenuants, tot això amb poc temps de recuperació. Aquest model perjudica especialment a jugadors adolescents en formació.</p>
+       <p>El cas del jove Lamine Yamal, del FC Barcelona, ha estat citat com a exemple reiteradament: amb més de 60 partits disputats aquesta última temporada (entre clubs i selecció), es considera que ha sobrepassat els límits habituals per a un futbolista de la seva edat. Alguns col·legues també mencionen a Rodri o Carvajal.</p>
+       <p>Fins i tot entrenadors com Hansi Flick han manifestat que en altres lligues europees (com la Bundesliga o la Premier League) hi ha una preocupació major pel descans dels jugadors, cosa que no sempre es veu en el calendari espanyol. S’ha demanat als organismes responsables que revisin horaris i programes perquè els futbolistes tinguin almenys 72 hores entre partits quan sigui possible.</p>
+       <p>Un estudi impulsat des de LaLiga amb dades oficials va demostrar que participar en molts partits sense períodes de repòs adequats incrementa de forma significativa el risc de lesions musculars, especialment en els isquiotibials. Aquest informe, que va rebre un premi internacional, apunta que reduir l’exposició en els dos partits previs ajuda a prevenir aquestes lesions. </p>
+       <p><i>Font: notícia redactada per Laia Caballé mitjançant altres notícies publicades.</i></p>
+      </div>
+
+
+    </div>
+
+    <!-- NOTICIA 3 -->
+    <div class="noticia noticia-lateral" id="Pedri">
+     <!-- Bloque superior: título + imagen -->
+     <div class="noticia-top">
+        <h3><b>El gran secret del Barça: la lesió del migcampista canari </b></h3>
+        <img src=https://upload.wikimedia.org/wikipedia/commons/2/28/Pedri_gonzalez_lopez_at_2025.jpg>
+      </div>
+
+      <!-- Header con la flecha -->
+       <div class="noticia-header" onclick="abrirModal(this)">
+       <span class="flecha"></span>
+      </div>
+
+      <!-- Descripción corta -->
+       <p class="descripcion-corta">
+       El jugador blaugrana Pedri va haver de sortir del camp després d’un xoc en l’últim enfrontament. Tot i que el club no ha donat informació, fonts properes apunten a una baixa de vuit mesos.</p>      
+     
+     <!-- Descripción larga -->
+       <div class="descripcion-larga">
+       <p> En l'últim partit del Fc Barcelona, el central estrella canari va petir un incident que el va deixar fora del terreny de joc al minuyt 72 de partit per molèsties al seu braç esquerre.</p>
+       <p>El club va emetre un comunicat oficial restant importància a la lesió, indicant que es tractava d’un “lleu cop” i que el jugador estaria disponible per als següents partits. No obstant això, segons fonts properes a l’equip mèdic, la lesió és molt més greu del que s’ha fet públic: Pedri podria estar fora dels partits durant almenys vuit mesos.</p>
+       <p>Experts en medicina esportiva consultats de manera anònima assenyalen que es tracta d’una ruptura parcial del radi i el cúbit, una lesió que requereix intervenció quirúrgica i un llarg període de recuperació. Aquest tipus de lesions sol implicar fisioteràpia intensiva, control mèdic periòdic i una reincorporació gradual als entrenaments.</p>
+       <p>L’entorn del jugador ha mostrat preocupació per la falta de transparència del club, que, segons fonts internes, busca evitar un impacte negatiu en la plantilla i en la moral dels aficionats. Tot i això, la lesió ha generat debat entre especialistes i seguidors sobre la gestió de la informació i la salut real del jugador.</p>
+       <p><i>Font: no disponible en aquest moment</i></p>
+      </div>
+
+    </div>
+
+    <!-- NOTICIA 4 -->
+    <div class="noticia noticia-lateral">
+     <!-- Bloque superior: título + imagen -->
+     <div class="noticia-top">
+        <h3><b>Exigeixen límits de partits: Yamal exposat a sobrecàrrega competitiva</b></h3>
+        <img src="https://i.ytimg.com/vi/7L6hvutVwQw/hq720.jpg?sqp=-oaymwEhCK4FEIIDSFryq4qpAxMIARUAAAAAGAElAADIQj0AgKJD&rs=AOn4CLCeOfNUqmzF-H0a9HuwrEZp-KwIxg" alt="Turismo récord">
+      </div>
+
+     <!-- Header con la flecha -->
+       <div class="noticia-header" onclick="abrirModal(this)">
+       <span class="flecha"></span>
+      </div>
+
+      <!-- Descripción corta -->
+      <p class="descripcion-corta">
+       El sindicat FIFPro alerta sobre la càrrega competitiva que afronten joves talents com Lamine Yamal, amb risc de lesions.       <!-- Descripción larga -->
+     
+     <div class="descripcion-larga">
+       <p>Un informe recent de FIFPro posa èmfasi en la preocupació per les exigències excessives que afronten joves futbolistes. Lamine Yamal, amb només 18 anys, ja ha disputat més de 130 partits amb el FC Barcelona, una xifra que sol superar límits considerats segurs per a un cos en desenvolupament.</p>
+       <p>El risc principal és la sobrecàrrega física, l’augment de lesions musculars, la manca de períodes de descans adequats i la necessitat d’adaptar el calendari segons l’edat. El document proposa noves regulacions i restriccions per evitar que jugadors emergents pateixin a llarg termini.</p>
+       <p>A més, es planteja que els clubs i federacions calibrin millor les competicions internacionals, les dobletes i la participació en torneigs complementaris, perquè no afectin la salut dels esportistes més joves.</p>
+       <p>Especialistes en medicina esportiva indiquen que la fatiga acumulada pot provocar no només lesions físiques, sinó també desgast mental i emocional. Els joves talents que s’enfronten a càrregues massives de partits poden experimentar estrès, ansietat i pressió constant per rendir al màxim, la qual cosa afecta el seu desenvolupament integral.</p>
+       <p>Els clubs estan començant a implementar protocols específics de recuperació i monitoratge físic, incloent sessions de descans actiu, teràpia de recuperació i control dels minuts jugats per partit. A més, s’estan creant equips multidisciplinaris amb fisioterapeutes, nutricionistes i psicòlegs per garantir un seguiment complet dels joves jugadors.</p>
+       <p><i>Font: notícia redactada per Laia Caballé mitjançant altres notícies publicades.</i></p>
+      </div>
+
+    </div>
+
+    <!-- NOTICIA 5 -->
+    <div class="noticia noticia-lateral">
+      <!-- Bloque superior: título + imagen -->
+      <div class="noticia-top">
+        <h3><b>Madrid acull les finals europees de League of Legends: videojocs al límit</b></h3>
+        <img src="https://ipmark.com/wp-content/uploads/gaming-.jpg" alt="Startups">
+      </div>
+     
+      <!-- Header con la flecha -->
+       <div class="noticia-header" onclick="abrirModal(this)">
+       <span class="flecha"></span>
+      </div>
+
+
+      <!-- Descripción corta -->
+      <p class="descripcion-corta">
+       Madrid es transforma en capital europea dels eSports amb les finals de League of Legends, reunint fans i equips d’elit.      <!-- Descripción larga -->
+    
+     <div class="descripcion-larga">
+         <p>La ciutat de Madrid acull les finals europees de la LEC Summer 2025, amb equips com G2 Esports, Fnatic o Movistar KOI disputant-se el títol i un bitllet per al Mundial a la Xina.</p>
+         <p>L’esdeveniment inclou zones d’oci, cosplay, activitats interactives i streaming en directe per arribar a fans de tot el món. S’espera un gran impacte turístic i mediàtic.</p>
+         <p>Per molts joves, aquests torneigs ja no són només joc, sinó competició professional: salaris, patrocinis i reconeixement.</p>
+         <p>Aquestes finals consoliden els eSports com una disciplina atractiva i consolidada a Espanya i Europa.</p>
+         <p>Els organitzadors han implementat protocols de seguretat i accés controlat per garantir que els participants i el públic gaudeixin d’una experiència segura i fluida. També s’han creat espais d’entrenament previ perquè els equips puguin preparar-se en condicions òptimes abans de la competició oficial.</p>
+         <p>A més de la competició, els torneigs inclouen xerrades, tallers i presentacions sobre desenvolupament de videojocs, streaming i creació de contingut digital. Això atrau no només jugadors, sinó també joves interessats en carreres professionals dins del sector dels eSports i les noves tecnologies.</p>
+         <p><i>Font: notícia redactada per Laia Caballé mitjançant altres notícies publicades.</i></p>
+     </div>
+
+
+    </div>
+
+    <!-- NOTICIA 6 -->
+    <div class="noticia noticia-lateral">
+     <!-- Bloque superior: título + imagen -->
+     <div class="noticia-top">
+        <h3><b>UE Sant Andreu - Barça Atlètic: Asalten el Narcís Sala (0-1)</b></h3>
+        <img src="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcTq_GFBoOEXnnc-JSZf3IdjMX6vEzaKbPS-yw&s " alt="Formació digital">
+      </div>
+      
+     <!-- Header con la flecha -->
+       <div class="noticia-header" onclick="abrirModal(this)">
+       <span class="flecha"></span>
+      </div>
+
+
+     <!-- Descripción corta -->
+      <p class="descripcion-corta">
+       Un gol de Sama Nomoko als minuts finals premia la resistència del filial en un partit molt disputat i els situa colíders amb nou punts de dotze.     <!-- Descripción larga -->
+      
+     <div class="descripcion-larga">
+       <p>més que tres punts els que ha aconseguit el Barça Atlètic en la visita al Narcís Sala (0-1). Contra un dels favorits com el Sant Andreu, ia casa seva, els culers han hagut de mostrar diverses cares i capes per resistir, créixer i colpejar per guanyar en un camp on no ho faran gaires equips.</p>
+       <p>El filial barcelonista encarava un dels partits a domicili més difícils de la categoria amb una plaga de baixes. Cinc lesionats (Guillermo, Parriego, Landry, Diarra i Quim Junyent), a més dels dos convocats per al Mundial sub20 (els centrals Cortés i Conca) i els cinc que estaven amb el primer equip (Dro, Jofre, Toni Fernández i els dos porters, Kochen i Eder Aller) han obligat Belletti a confeccionar.</p>
+       <p>Entre elles, el debut d'Emilio Bernad a la porteria, amb bones intervencions i que acabaria deixant el seu marc a zero, en un partit que ha tingut moltes ocasions a les dues àrees. La primera ha estat als peus del culer Ureña, i molt clara, però Iñaki ha evitat que els barcelonistes es posessin al davant. Els locals han respost amb dues ocasions molt seguides, de Naranjo i Alexis, que han marxat fora per molt poc. Sí que ha trobat els tres pals Sergi Serrano poc després, amb la bona mà del porter per mantenir el 0-0.</p>
+       <p>El Barça Atlètic ha minimitzat tot allò que ha pogut el potencial ofensiu dels andreuencs i ha anat creixent amb el pas dels minuts, amb un clar protagonista: Sama Nomoko. Primer, el veloç extrem blaugrana ha estat a punt de marcar amb una vaselina que ha aturat Iñaki. </p>
+        <p><i>Font: notícia extreta de <a href="https://www.fcbarcelona.es/es/noticias/4371217/ue-sant-andreu-barca-atletic-asaltan-el-narcis-sala-0-1/amp" target="_blank">FC Barcelona notícies</a>.</p></i></p>
+      </div>
+  </div>
+  <!-- Modal overlay -->
+  <div class="modal-overlay" id="modalOverlay">
+    <div class="modal-content">
+      <span class="modal-close" onclick="cerrarModal()">&times;</span>
+      <h2 id="modal-title"></h2>
+      <div id="modal-img"></div>
+      <p id="modal-corta"></p>
+      <div id="modal-larga"></div>
+    </div>
+  </div>
+
+  <!-- Botón volver inicio -->
+  <a id="btnInicio" href="index.html">Inici</a>
+
+  <script>
+   function abrirModal(element) {
+  const noticia = element.parentElement;
+  const titulo = noticia.querySelector("h2, h3")?.innerText || "";
+  const corta = noticia.querySelector(".descripcion-corta")?.innerText || "";
+  const larga = noticia.querySelector(".descripcion-larga")?.innerHTML || "";
+
+  const overlay = document.getElementById("modalOverlay");
+  overlay.querySelector("#modal-title").innerText = titulo;
+  overlay.querySelector("#modal-img").innerHTML = ""; // aquí eliminamos la imagen
+  overlay.querySelector("#modal-corta").innerText = corta;
+  overlay.querySelector("#modal-larga").innerHTML = larga;
+
+  overlay.style.display = "flex";
+}
+
+    function cerrarModal() {
+      document.getElementById("modalOverlay").style.display = "none";
+    }
+  </script>
+
+</body>
+</html>
+
+</body>
+</html>
+
+
+
+
+
+
+
+
+

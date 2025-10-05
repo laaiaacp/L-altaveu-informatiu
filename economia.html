@@ -1,0 +1,565 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <title>Economia</title>
+  <!-- Añade esto en el <head> para importar la fuente -->
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@200;300&display=swap" rel="stylesheet">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<style>
+  body {
+    font-family: 'Helvetica Neue', Helvetica, Arial, sans-serif;
+    margin: 20px;
+    background-color:#DDE8EB;
+    color:#111;
+  }
+
+  /* Título principal "ECONOMIA" con fuente monoespaciada ligera */
+  h1 {
+    text-align: left;
+    font-family: 'JetBrains Mono', monospace;
+    font-weight: 200; /* extra light */
+    font-size: 50px;
+    color: #000;
+    text-transform: uppercase;
+    margin-top: 20px;
+    margin-bottom: 0px; /* casi tocando la línea */
+  }
+
+hr.title-line {
+    position: fixed;       /* fija en la ventana mientras haces scroll */
+    top: 80px;             /* ajusta según el tamaño del h1 */
+    left: 0;               /* desde la izquierda de la ventana */
+    width: 100vw;          /* ancho completo de la ventana */
+    border: none;          /* sin borde por defecto */
+    height: 1px;           /* grosor de la línea */
+    background-color: #444; 
+    z-index: 1000;         /* encima del resto de elementos */
+}
+
+
+
+
+
+
+/* Contenedor principal: izquierda grande, derecha scrollable */
+.noticias-container {
+  display: flex;
+  gap: 40px;
+  align-items: flex-start;
+  padding-top: 30px; /* espacio debajo del h1 y la línea */
+}
+
+.noticia-principal {
+  flex: 2;
+  background-color: #EFF4F6;
+  border: 1px solid #ccc;
+  border-radius: 12px;
+  padding: 20px;
+  box-shadow: 0 6px 15px rgba(0,0,0,0.1);
+  transition: transform 0.3s, box-shadow 0.3s;
+  position: relative
+}
+.noticia-principal:hover {
+  transform: translateY(-5px) scale(1.02);
+  box-shadow: 0 12px 25px rgba(0,0,0,0.2);
+}
+
+.noticias-laterales {
+  flex: 1;
+  max-height: 80vh;
+  overflow-y: auto;
+  padding-right: 10px;
+  padding-bottom: 60px; /* espacio debajo de la última noticia */
+  border-left: 2px solid #ddd;
+  box-sizing: border-box; /* importante para que padding funcione dentro del scroll */
+}
+
+.noticia-lateral {
+  position: relative; /* para colocar la flecha absoluta */
+  background-color: #EFF4F6;
+  border: 1px solid #ddd;
+  border-radius: 10px;
+  padding: 15px;
+  margin-bottom: 40px;
+  transition: transform 0.2s, box-shadow 0.2s;
+}
+
+.noticia-lateral:hover {
+  transform: translateY(-5px) scale(1.02);
+  box-shadow: 0 10px 20px rgba(0,0,0,0.15);
+}
+
+.noticia-lateral:last-child {
+  margin-bottom: 0;
+}
+
+/* Scroll bonito */
+.noticias-laterales::-webkit-scrollbar {
+  width: 8px;
+}
+.noticias-laterales::-webkit-scrollbar-thumb {
+  background: #bbb;
+  border-radius: 4px;
+}
+.noticias-laterales::-webkit-scrollbar-track {
+  background: #f0f0f0;
+}
+
+/* Bloque superior de noticia: título + imagen */
+.noticia-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 15px;
+}
+
+.noticia-top h2,
+.noticia-top h3 {
+  flex: 1;
+  margin: 0;
+  font-weight: 600;
+  color: #1a1a1a;
+}
+
+.noticia-top img {
+  width: 165px;
+  height: 230px;
+  object-fit: cover;
+  border-radius: 6px;
+}
+
+/* Flecha visible en la esquina superior derecha */
+.flecha {
+  position: absolute;   /* ahora se ancla al recuadro */
+  top: 10px;            /* separado un poco del borde superior */
+  right: 10px;          /* separado un poco del borde derecho */
+  width: 35px;
+  height: 35px;
+  border: 2px solid #444;
+  border-radius: 50%;
+  background-color: #fff;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: transform 0.3s, border-color 0.3s, background-color 0.3s;
+  z-index: 10;
+}
+
+.flecha::after {
+  content: '';
+  width: 10px;
+  height: 10px;
+  border-left: 2px solid #444;
+  border-bottom: 2px solid #444;
+  transform: rotate(-45deg);
+}
+
+.flecha:hover {
+  transform: scale(1.2) rotate(-45deg);
+  border-color: #000;
+  background-color: #eee;
+}
+
+.flecha.rotada {
+  transform: rotate(180deg) scale(1.2);
+  border-color: #000;
+}
+
+
+  
+
+  .descripcion-larga { display: none; margin-top: 10px; color: #333; line-height: 1.6; }
+  .descripcion-corta { margin: 0 0 10px 0; color: #444; }
+
+  .modal-overlay {
+  position: fixed; 
+  top: 0; 
+  left: 0;
+  width: 100%; 
+  height: 100%;
+  background: rgba(0,0,0,0.5); /* ligeramente más oscuro para resaltar */
+  backdrop-filter: blur(6px); /* un poco más de blur */
+  display: none; 
+  justify-content: center; 
+  align-items: center; 
+  z-index: 2000;
+  transition: opacity 0.3s ease;
+}
+
+.modal-content {
+  background: #fff; 
+  border-radius: 20px; /* más redondeado */
+  padding: 30px; /* más espacio */
+  max-width: 600px; 
+  width: 50%; 
+  max-height: 85vh; 
+  overflow-y: auto;
+  box-shadow: 0 15px 40px rgba(0,0,0,0.2); /* sombra más suave y grande */
+  position: relative;
+  animation: fadeScaleIn 0.35s ease forwards;
+}
+
+@keyframes fadeScaleIn {
+  from { transform: scale(0.85); opacity: 0; }
+  to { transform: scale(1); opacity: 1; }
+}
+
+.modal-close {
+  position: absolute; 
+  top: 12px; 
+  right: 15px;
+  font-size: 24px; 
+  cursor: pointer; 
+  font-weight: bold; 
+  color: #111;
+  transition: color 0.2s;
+}
+
+.modal-close:hover {
+  color: #555;
+}
+
+#modal-title {
+  margin-bottom: 15px; 
+  font-size: 22px; 
+  font-weight: 700; 
+  color: #222;
+}
+
+#modal-larga {
+  line-height: 1.7; 
+  color: #333; 
+  font-size: 16px;
+}
+
+#btnInicio {
+    position: fixed;
+    bottom: 20px;
+    right: 20px;
+    background-color: #95daff;
+    color: rgb(0, 0, 0);
+    padding: 12px 18px;
+    border-radius: 8px;
+    font-size: 14px;
+    cursor: pointer;
+    z-index: 1000;
+    text-decoration: none; /* evita subrayado en enlaces */
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+
+
+  main {
+  display: grid;
+  grid-template-columns: 2fr 1fr; /* contenido + sidebar */
+  gap: 20px;
+}
+
+/* Adaptación a móviles */
+@media (max-width: 768px) {
+  h1 {
+    font-size: 32px;  /* título más pequeño */
+    text-align: center;
+  }
+
+  hr.title-line {
+    top: 60px; /* baja la línea para ajustarse al nuevo tamaño */
+  }
+
+  .noticias-container {
+    flex-direction: column; /* en lugar de lado a lado, se apilan */
+    gap: 20px;
+  }
+
+  .noticia-principal,
+  .noticia-lateral {
+    flex: none;
+    width: 100%;  /* que ocupen todo el ancho */
+    margin: 0 auto;
+  }
+
+  .noticia-top {
+    flex-direction: column; /* título arriba, imagen abajo */
+    align-items: flex-start;
+  }
+
+  .noticia-top img {
+    width: 100%;
+    height: auto;  /* que no se deforme en pantallas pequeñas */
+  }
+
+  .noticias-laterales {
+    max-height: unset; /* quitar límite de altura en móvil */
+    border-left: none;
+    padding-right: 0;
+  }
+
+  .modal-content {
+    width: 90%;   /* ventana modal más ancha en móviles */
+    max-width: none;
+  }
+
+  #btnInicio {
+    bottom: 10px;
+    right: 10px;
+    padding: 10px 14px;
+    font-size: 12px;
+  }
+}
+</style>
+
+
+
+
+</head>
+<body>
+
+  <h1>Economia</h1>
+  <hr class="title-line">
+
+  <div class="noticias-container">
+  
+  
+  
+    <div class="noticia noticia-principal">
+ 
+ 
+     <!-- Bloque superior: título + imagen -->
+       <div class="noticia-top">
+       <h2><b>Espanya sorprèn amb un creixement econòmic del 2,5% al primer trimestre del 2025</b></h2>
+       <img src="https://img.freepik.com/foto-gratis/columnas-moneda-euro_1401-433.jpg?semt" alt="Crecimiento económico">
+      </div>
+    
+      <!-- Header con la flecha -->
+       <div class="noticia-header" onclick="abrirModal(this)">
+       <span class="flecha"></span>
+      </div>
+
+      <!-- Descripción corta -->
+       <p class="descripcion-corta">
+       L’economia espanyola supera les previsions inicials i mostra un creixement sostingut en sectors clau com el turisme, l’exportació i les noves tecnologies.</p>
+     
+     
+     
+     
+     <!-- Descripción larga (oculta hasta abrir modal) -->
+      <div class="descripcion-larga">
+        <p>En el primer trimestre de 2025, l’economia espanyola va créixer un 0,6 % respecte al trimestre anterior, segons les xifres oficials de l’INE. En comparació interanual, l’augment va ser del 2,8 %, una dada que mostra una lleugera moderació respecte al trimestre precedent, quan la xifra era del 3,3 %. D’altra banda, l’aportació de la demanda nacional (consum intern, inversió, despesa pública) va tenir un pes destacat, mentre que la demanda externa va restar en part a aquest creixement perquè les importacions van créixer més que les exportacions.</p>
+        <p>La transformació tecnològica està tenint un paper cada cop més rellevant: empreses de software, centres de dades, innovació digital i projectes d’intel·ligència artificial estan expandint-se ràpidament en les grans ciutats i nodes tecnològics. (Fonts sectorials i estudis de l’economia digital assenyalen aquest impuls). A més, l’aposta per les energies renovables es considera estratègica: en discursos del Banc d’Espanya es destaca que sense energia neta, competitiva i abundant, Espanya podria perdre atractiu per a locals de centres de dades i per a la indústria digital. Aquesta aposta contribueix a matrices energètiques més sostenibles i redueix dependència de combustibles fòssils, alhora que atrau inversors preocupats per l’energia verda.</p>
+        <p>Malgrat les aparences positives, els analistes adverteixen: l’entorn mundial és inestable (conflictes, pressions comercials, tipus d’interès alts) i podria afectar les exportacions o la inversió exterior. A més, la sostenibilitat del deute públic és una qüestió clau: Espanya té una de les ràtios de deute més altes de la zona euro, i que el PIB creixi no és suficient si no es manté un control pressupostari. I, finalment, que les polítiques públiques siguin compatibles amb aquest creixement (inversions eficients, infraestructures, regulacions intel·ligents) és un repte, perquè un mal disseny podria deslluir els beneficis del bon moment.</p>
+        <p>La AIReF (Autoritat Independent de Responsabilitat Fiscal) ha estimat el creixement del PIB per comunitats autònomes (CC. AA.) per al primer trimestre de 2025. Segons les seves estimacions, Illes Balears lidera amb un creixement interanual d’3,7 %, seguida de Múrcia amb 3,1 %. Altres comunitats com Madrid, Galicia o Canàries també es mouen en taxes altes —al voltant del 3 %. En canvi, Extremadura presenta una de les taxes més baixes, amb només un 2 %. Aquestes diferències suggerixen que no tot Espanya es beneficia igual del bon moment econòmic: les zones amb infraestructures més modernes, millor connectivitat o amb sectors tecnològics consolidades tendeixen a captar més inversió i creixement. Això fa que sigui essencial que les administracions territorials fomentin polítiques pròpies per aprofitar els vents favorables.</p>
+        <p>El Banc d’Espanya ha revisat a l’alça la seva previsió de creixement per a tot el 2025 fins al 2,6 %, tot i que alerta que hi ha riscos a la baixa. Aquesta revisió reflecteix que el comportament de l’economia, el consum i la inversió ha superat lleugerament les expectatives. Els informes macroeconòmics i de previsió, també es revisen les exportacions: per exemple, s’ha augmentat la previsió de creixement dels mercats exportadors per a Espanya en 2025 fins al 2,8 %. No obstant això, per a 2026 s’anticipa una desaceleració d’aquest impuls extern, amb possibles dificultats comercials globals.</p>
+        <p>Per als joves, aquests resultats poden tenir conseqüències clau: un creixement sòlid pot significar més oportunitats laborals, augments salarials i major disponibilitat de projectes d’innovació o emprenedoria. Però si les desigualtats regionals persisteixen o si sectors “tradicionals” no reforcen la seva competitivitat, molts poden quedar al marge. A més, l’evolució futura del mercat laboral dependrà no només del creixement global, sinó del grau de qualificació dels treballadors, de la digitalització, de la formació continua i de la capacitat de les empreses per adaptar-se al nou paradigma tecnològic i sostenible. Una economia que creixi però no innovi pot generar ocupació temporal o de baixa qualitat.</p>
+        <p>En resum, les dades del primer trimestre de 2025 mostren un panorama econòmic prometedor: Espanya es manté com una de les economies més dinàmiques d’Europa, recolzada per la inversió, el consum i la transició tecnològica i verda. Però aquest bon moment no està exempt de riscos: l’entorn internacional, la gestió del deute i les polítiques públiques jugaran un paper decisiu. La clau serà consolidar aquests guanys perquè no siguin només fases passatgeres: cal que les lleis, l’educació, la innovació i la cohesió territorial es facin presents perquè tots els ciutadans —no només els que ja tenen avantatges— puguin participar d’aquest creixement.</p>
+        <p><i>Font: notícia redactada per Laia Caballé mitjançant altres notícies publicades.</i></p>
+      </div>
+    </div>
+
+
+    <!-- NOTICIA 2 -->
+    <div class="noticia noticia-lateral">
+     <!-- Bloque superior: título + imagen -->
+     <div class="noticia-top">
+        <h3><b>La inflació a Espanya puja fins al 2,9 % al setembre i posa a prova l’estabilitat dels preus</b></h3>
+        <img src=https://www.avatrade.es/wp-content/uploads/2022/11/Consumer-Price-Index.png.webp>
+     </div>   
+    
+     <!-- Header con la flecha -->
+       <div class="noticia-header" onclick="abrirModal(this)">
+       <span class="flecha"></span>
+      </div>
+     
+    
+     <!-- Descripción corta -->
+        <p class="descripcion-corta">
+         L’Índex de Preus de Consum (IPC) a Espanya va augmentar dues dècimes al setembre i arriba al 2,9 % interanual. Tot i que els aliments i l’energia empenyen aquest creixement, els analistes preveuen una moderació en els pròxims mesos.</p>
+      
+     <!-- Descripción larga -->
+      <div class="descripcion-larga">
+        <p>Al setembre del 2025, l’IPC interanual va repuntar fins al 2,9 %, dues dècimes més que el mes anterior. Aquest increment s’explica sobretot perquè els preus de l’energia —electricitat i carburants— van baixar menys que en el mateix mes de l’any passat.</p>
+        <p>Tanmateix, si es deixen de banda els preus més volàtils —com l’energia i alguns aliments frescos—, la inflació subjacent va baixar lleugerament fins al 2,3 %. Això mostra que l’augment general té molt a veure amb factors temporals o externs i no tant amb pressions generalitzades en tota l’economia.</p>
+        <p>Diversos organismes i bancs, com Bankinter, calculen que la inflació mitjana del 2025 podria situar-se entre el 2,4 % i el 2,6 %, amb una moderació de cara al 2026 fins a valors propers al 2 %. Segons el seu anàlisi, les pressions inflacionàries “semblen moderades”, tot i que hi ha riscos en sectors com l’energia i l’alimentació.</p>
+        <p>Aquesta possible moderació es basa en el que els economistes anomenen efecte base favorable: com que el 2024 els preus de l’energia havien caigut amb força, ara les comparacions amb aquells nivells baixos fan que els increments semblin menys intensos. A més, s’espera que els preus energètics no continuïn pujant amb tanta força.</p>
+        <p>Per als joves —que sovint tenen ingressos limitats, sous baixos o feines precàries—, aquesta situació pot notar-se especialment: el transport, la llum, els lloguers i els aliments pesen molt en el pressupost. Si la moderació no arriba, pot ser que els diners continuïn donant per menys. Per això, els economistes i el govern hauran d’estar atents per controlar la inflació, i els joves potser hauran de planificar millor les seves despeses o cercar alternatives.</p>
+        <p><i>Font: notícia redactada per Laia Caballé mitjançant altres notícies publicades.</i></p>
+      </div>
+    </div>
+
+    <!-- NOTICIA 3 -->
+    <div class="noticia noticia-lateral">
+     <!-- Bloque superior: título + imagen -->
+     <div class="noticia-top">
+        <h3><b>Oportunitats verdes i públiques: creix l’ocupació en energies renovables i en l’administració mediambiental</b></h3>
+        <img src=https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcR9oxf4D3IKxt78W1xpb8fuxH17wexVxzVLNA&s>
+      </div>
+
+      <!-- Header con la flecha -->
+       <div class="noticia-header" onclick="abrirModal(this)">
+       <span class="flecha"></span>
+      </div>
+
+      <!-- Descripción corta -->
+       <p class="descripcion-corta">
+        Espanya impulsa noves ofertes d’ocupació pública vinculades al medi ambient a través del ministeri corresponent, mentre que el sector de les energies renovables registra un creixement global històric, segons IRENA. Iniciatives privades com Ecoembes també obren portes a perfils joves compromesos amb l’economia circular.</p>
+      
+     <!-- Descripción larga -->
+       <div class="descripcion-larga">
+        <p>El Ministeri per a la Transició Ecològica i el Repte Demogràfic (MITECO) ha publicat diverses convocatòries recents per a personal tant funcionari com laboral. Per exemple, es va convocar l’ingrés en la Escala de Tècnics Facultatius Superiors per accés lliure i promoció interna en els organismes autònoms del ministeri. També es va convocar la Escala d’Agents Medioambientals d’Organismes Autònoms amb uns 70 llocs disponibles. Així mateix, el ministeri coordina concursos i mobilitats per al personal funcionari del seu àmbit. Aquestes oportunitats obren portes per a persones interessades en treballar a l’administració amb impacte ambiental.</p>
+        <p>L’organització Ecoembes, dedicada al reciclatge d’envasos, ofereix contínuament llocs de treball orientats a la gestió ambiental. Busquen professionals proactius, compromesos amb la sostenibilitat i amb sensibilitat social per desenvolupar tasques de gestió de clients, col·laboració amb administracions locals i projectes d’economia circular. A més, Ecoembes ha estat reconeguda com una de les millors empreses per treballar a Espanya, gràcies a la seva cultura corporativa i a l’aposta per la innovació i el talent.</p>
+        <p>L’Agència Internacional d’Energies Renovables (IRENA) ha assenyalat que el 2023 es va assolir un rècord de 16,2 milions de llocs de treball en renovables a nivell mundial, en comparació amb els 13,7 milions de l’any anterior. També el 2024 es va registrar un creixement sense precedents amb 585 GW de nova capacitat instal·lada, la major part en solar i eòlica. Aquestes xifres evidencien que la transició energètica no només és imprescindible per al medi ambient, sinó també una gran font de noves oportunitats laborals.</p>
+        <p>Tot i aquests avanços, IRENA i el Fòrum Econòmic Mundial alerten que hi ha una bretxa significativa entre els objectius anunciats pels governs i les polítiques efectives. Sense marcs reguladors sòlids i inversions més grans, molts països podrien no complir les seves metes climàtiques. A més, els centres d’innovació i col·laboració internacional impulsats pel WEF són cada vegada més importants per generar coneixement compartit, atreure talent i impulsar la sostenibilitat a escala global.</p>
+        <p>Per als joves, aquest és un moment clau per orientar la seva formació i carrera professional. Estudis en ciències ambientals, enginyeria energètica, economia circular o gestió de residus són portes d’entrada clares. També és recomanable participar en programes de pràctiques en ONG, start-ups verdes o iniciatives públiques locals. Estar atents a les convocatòries d’ocupació pública i a les ofertes d’entitats com Ecoembes és essencial per aprofitar el creixement del sector.</p>
+        <p>Les perspectives apunten que l’ocupació sostenible continuarà creixent si es mantenen polítiques que integrin transició ecològica i desenvolupament econòmic. Espanya té l’oportunitat de posicionar-se com a referent europeu, sempre que fomenti la integració del talent jove, garanteixi una formació adequada i acompanyi amb finançament i regulació clara. Això permetria construir no només una economia verda, sinó també una societat més cohesionada i preparada per als reptes climàtics del futur.</p>
+        <p><i>Font: notícia redactada per Laia Caballé mitjançant altres notícies publicades.</i></p>
+      </div>
+    </div>
+
+    <!-- NOTICIA 4 -->
+    <div class="noticia noticia-lateral">
+     <!-- Bloque superior: título + imagen -->
+     <div class="noticia-top">
+        <h3><b>La digitalització empresarial es consolida: grans companyies marquen el ritme i impulsen les pimes</b></h3>
+        <img src="https://www.ciat.org/wp-content/uploads/2022/03/CIATBlogAFerreiraTostes_mar22.png" alt="Turismo récord">
+      </div>
+
+     <!-- Header con la flecha -->
+       <div class="noticia-header" onclick="abrirModal(this)">
+       <span class="flecha"></span>
+      </div>
+
+      <!-- Descripción corta -->
+      <p class="descripcion-corta">
+        Les grans empreses espanyoles lideren la transformació digital amb tecnologies com cloud, intel·ligència artificial i Big Data, generant un efecte impulsor en milers de pimes. Mentrestant, noves metodologies com el “mercat d’idees” prometen potenciar la innovació interna de les empreses.</p>
+      
+     <!-- Descripción larga -->
+     <div class="descripcion-larga">
+        <p>Segons un informe recent, les grans empreses a Espanya estan adoptant tecnologies avançades —cloud, IA, Big Data, ciberseguretat i connectivitat 5G— de forma accelerada i lideren el procés de digitalització del país. A més d’adoptar-les internament, actuen com a palanca per a les pimes: moltes petites i mitjanes empreses es veuen arrossegades a digitalitzar-se per poder col·laborar amb aquests grans actors o formar part de cadenes de subministrament digitals. Aquest efecte d’arrossegament ja impacta en el volum d’ocupació i en la competitivitat general. En paral·lel, Espanya ocupa una posició destacada en digitalització dins de la Unió Europea. No obstant això, encara existeix una bretxa entre grans empreses i pimes quant a capacitat tecnològica, recursos i accés al talent digital.</p>
+        <p>La transformació digital no consisteix només a digitalitzar processos antics: implica repensar models de negoci, estructures internes i cultura d’empresa. Com assenyala un article de Forbes, la digitalització pot actuar com a catalitzador de creixement: permet reduir costos, optimitzar fluxos interns i generar noves línies de negoci basades en dades i serveis digitals. Però també exigeix inversions, bones estratègies i integració total entre tecnologia i persones. Un repte clau és la manca de talent digital: moltes empreses no troben professionals amb habilitats en IA, ciència de dades o desenvolupament d’algorismes. Això frena l’adopció de noves eines i obliga a buscar formació interna, col·laboracions externes o subcontractacions.</p>
+        <p>Un estudi recent publicat a Harvard Business Review introduïx el concepte de “mercat d’idees” (idea marketplace) com a mecanisme per desbloquejar innovació interna. Moltes empreses ja disposen de bones idees entre els seus empleats; el problema és que no tenen sistemes eficients per recollir-les, connectar-les amb recursos i fer-les evolucionar. Aquest mercat intern permet que idees nascudes en diferents nivells o àrees siguin visibles, valorades, combinades i implementades. Amb processos de governança adequats, estructures planses i cultura oberta, aquest sistema pot reduir duplicitats, fomentar la col·laboració entre departaments i convertir idees disperses en projectes reals i beneficiosos.</p>
+        <p>A Espanya, les Cambres de Comerç han pres un paper fonamental en l’acompanyament de les pimes en la digitalització. A través de la iniciativa España Empresa Digital, ofereixen informació, eines, guies i assessorament personalitzat perquè petites empreses entenguin què implica digitalitzar-se, com començar i quines solucions tecnològiques adoptar. També destaca el programa Kit Digital, que proporciona ajudes directes per implantació de solucions tecnològiques en pimes i autònoms (presència digital, comerç electrònic, gestió de processos, ciberseguretat, etc.). Aquesta subvenció ha accelerat molts processos, especialment per empreses amb menys recursos. Les Cambres col·laboren com a entitats de suport i assessorament.</p>
+        <p>Empreses de sectors tradicionals també estan experimentant transformacions digitals notables. Per exemple, grups que abans operaven principalment en format físic ara integren plataformes digitals per vendre, fer seguiment de clients o optimitzar la cadena de subministrament. L’empresa Group SPEC, especialitzada en solucions de gestió horària i control d’accés, il·lustra com una empresa tecnològica mitjana pot créixer ampliant funcionalitats, passant a models SaaS i diversificant mercats. (Veure dades de la seva expansió nacional i internacional). Altres casos són empreses que, tot i la seva mida modesta, aprofiten el suport del Kit Digital, aules de formació i aliances amb hubs tecnològics per donar el salt digital i competir amb rivals més grans.</p>
+        <p>La digitalització empresarial no només té impacte en l’empresa individual: pot elevar productivitat general, generar ocupació qualificada, estimular startups i fomentar la innovació territorial. En regions més rurals, per exemple, pot facilitar que petites empreses accedeixin a mercats més amplis i col·laborin remotament. Així mateix, pot ajudar a reduir la bretxa tecnològica entre zones urbanes i rurals si s’acompanya amb connectivitat adequada i formació accessible.</p>
+        <p>Mirant cap endavant, les empreses que triïn digitalitzar-se de manera reflexiva, integrada i estratègica tindran una avantatge competitiva clara. No basta adoptar tecnologies d’un dia per l’altre; cal desenvolupar talent intern, cultura de canvi i mecanismes de governança que connectin idees i acció (com l’idea marketplace). A més, una col·laboració estreta entre sector privat, entitats com les Cambres i institucions públiques serà clau per ampliar la cobertura del suport tecnològic i tancar la bretxa entre grans i petites empreses.</p>
+        <p><i>Font: notícia redactada per Laia Caballé mitjançant altres notícies publicades.</i></p>
+      </div>
+    </div>
+
+    <!-- NOTICIA 5 -->
+    <div class="noticia noticia-lateral">
+      <!-- Bloque superior: título + imagen -->
+      <div class="noticia-top">
+        <h3><b>Startups i innovació tecnològica: nous camins per emprendre i transformar idees en realitat</b></h3>
+        <img src="https://www.bbva.es/content/dam/public-web/bbvaes/images/finanzas-vistazo/ef/empresa/2400x1600/2400x1600-startup-1.im1698215316472im.jpg?imwidth=2400" alt="Startups">
+      </div>
+     
+      <!-- Header con la flecha -->
+       <div class="noticia-header" onclick="abrirModal(this)">
+       <span class="flecha"></span>
+      </div>
+
+
+      <!-- Descripción corta -->
+      <p class="descripcion-corta">
+        Les startups es defineixen per la seva joventut, escalabilitat i fort component tecnològic, i les metodologies àgils i la formació escolar en STEM apareixen com a claus per tal que creixin i aportin innovació real. Programas com Impulsa Startup ajuden a fer-ho possible.</p>
+      
+     <!-- Descripción larga -->
+        <div class="descripcion-larga">
+        <p>Una startup és una empresa de nova creació que es troba en les primeres etapes, però amb un gran potencial de creixement. Aquestes empreses busquen l’escalabilitat: és a dir, poder créixer ràpidament i generar ingressos de forma creixent sense necessitat de multiplicar els costos en la mateixa mesura. Són tecnològiques perquè es recolzen molt en les TIC, la innovació i la digitalització, i molts cops comencen amb recursos mínims —coworking, equips petits— amb l’objectiu de trobar finançament d’inversors, business angels o subvencions.</p>
+        <p>L’innovació per a les startups implica més que tenir bones idees: perquè una idea es converteixi en projecte amb futur cal que respongui a necessitats reals d’usuaris o mercat, i que sigui viable comercialment. Tres estratègies clau són: millorar processos existents, fer les coses més fàcils per al client i oferir productes o serveis més assequibles. Aquest enfocament àgil ajuda les empreses emergents a diferenciar-se i a créixer ràpidament.</p>
+        <p>La revolució digital a Espanya podria sumar centenars de milers de milions d’euros a l’economia fins al 2030 si s’impulsa correctament. Però avui, més del 30 % de les empreses tenen dificultats per trobar perfils amb habilitats tècniques com intel·ligència artificial, computació al núvol o ciberseguretat. Per això és clau fomentar vocacions STEM (Ciència, Tecnologia, Enginyeria i Matemàtiques) des de l’etapa escolar i formar docents per ensenyar aquestes competències.</p>
+        <p>La Cambra de Comerç d’Espanya ha impulsat programes com Impulsa Startup, dirigits a persones emprenedores amb idees tecnològiques. Aquests ofereixen formació, mentoratge i acompanyament des de la fase d’ideació fins a la creació del producte mínim viable. Gràcies a fons europeus, moltes iniciatives d’aquest tipus reben suport financer i aconsegueixen créixer i escalar.</p>
+        <p>Un dels principals reptes és la bretxa de talent: moltes empreses no troben professionals amb competències digitals, i això frena el desenvolupament de projectes. A més, el finançament continua sent un obstacle: encara que hi ha programes de suport, accedir a inversors i capital risc exigeix tenir equips sòlids, idees viables i connexions adequades.</p>
+        <p>Les startups no només aporten innovació tecnològica: generen ocupació qualificada, fomenten la creativitat i poden contribuir a una economia més justa si arriben a regions o col·lectius amb menys recursos. També dinamitzan ecosistemes locals, creant sinergies entre universitats, centres de recerca, inversors i administracions públiques.</p>
+        <p>Per a joves amb idees, alguns passos útils són: definir clarament el problema a resoldre, crear equips multidisciplinaris, utilitzar metodologies àgils i provar amb un producte mínim viable. També és clau buscar mentoratge, captar finançament a través de programes públics o privats, i estar sempre aprenent noves tecnologies i coneixent les necessitats dels clients.</p>
+        <p><i>Font: notícia redactada per Laia Caballé mitjançant altres notícies publicades.</i></p>
+      </div>
+    </div>
+
+    <!-- NOTICIA 6 -->
+    <div class="noticia noticia-lateral">
+     <!-- Bloque superior: título + imagen -->
+     <div class="noticia-top">
+        <h3><b>Energia neta i innovació sostenible: Espanya marca rècords i mobilitza inversions globals</b></h3>
+        <img src="https://integrity.cl/wp-content/uploads/2024/11/hh.png" alt="Formació digital">
+      </div>
+      
+     <!-- Header con la flecha -->
+       <div class="noticia-header" onclick="abrirModal(this)">
+       <span class="flecha"></span>
+      </div>
+
+
+     <!-- Descripción corta -->
+      <p class="descripcion-corta">
+        L’any 2024 Espanya va registrar un creixement del 10,3 % en la producció d’energia renovable, arribant a un rècord històric. Mentrestant, institucions internacionals i empreses del sector impulsen un pla per modernitzar xarxes elèctriques i capacitats ambicioses fins al 2030 que requeriran inversions massives.</p>
+      
+     <!-- Descripción larga -->
+      <div class="descripcion-larga">
+        <p>El 2024 va ser un any destacat per a les energies renovables a Espanya: la producció renovable va créixer un 10,3 %, assolint 148.999 GWh, que representen aproximadament el 56,8 % del mix elèctric nacional. Aquesta dada suposa el millor registre històric en termes de generació neta. L’impuls principal va venir de l’hidràulica i la solar fotovoltaica, amb increments respectius de 35,5 % i 18,9 %.</p>
+        <p>Si bé la producció renovable va créixer, també es va observar una evolució en les emissions del sector elèctric. Les emissions provinents de la generació es van reduir un 16,8 % el 2024, gràcies al major pes de fonts netes i a l’aturada progressiva de centrals amb combustibles fòssils. De fet, l’ús de renovables va assolir un 57,2 % del total de generació bruta, consolidant Espanya com un dels països europeus amb més penetració d’energia verda.</p>
+        <p>A escala mundial, la International Renewable Energy Agency (IRENA) ha presentat un plànol estratègic per redissenyar les xarxes elèctriques existents. Es calcula que caldran inversions de l’ordre de 670.000 milions de dòlars anuals entre 2025 i 2030 per reforçar línies, magatzematge i comunicació en les xarxes. Moltes xarxes actuals no estan preparades per gestionar la intermitència, variabilitat i descentralització que comporten les renovables.</p>
+        <p>A Espanya, el suport públic és clau per impulsar projectes renovables. El règim retributiu de les energies netes està regulat mitjançant el Reial Decret 960/2020, que estableix concursos de potència i mecanismes de competència de preus. A més, hi ha programes d’ajudes del PRTR (Pla de Recuperació, Transformació i Resiliència) que busquen promoure l’adopció de tecnologies verdes en empreses i municipis.</p>
+        <p>La integració d’energies renovables exigeix tecnologia de magatzematge (bateries, hidrogen verd), flexibilitat de la demanda i control digital en temps real. Les xarxes han de poder adaptar-se a fluxos inversos i garantir estabilitat. També hi ha reptes de coordinació entre administracions, inversors i operadors per prioritzar les inversions estratègiques.</p>
+        <p>Amb l’augment dels projectes renovables i la modernització de les xarxes, es generaran oportunitats per a enginyeria, fabricació de components, software de gestió energètica i solucions d’emmagatzematge. També es pot estimular la recerca en materials avançats i sistemes intel·ligents per a xarxes distribuïdes, generant llocs de treball qualificats.</p>
+        <p>La trajectòria recent d’Espanya mostra que és possible fer salts destacables en renovables, però la transició exigeix compromís continu. És clau que l’administració mantingui un marc estable de regulació, que s’atreveixi a fer les inversions necessàries i que els actors privats participin amb innovació i responsabilitat. La societat també té un paper actiu per avançar cap a un model energètic més net, fiable i accessible.</p>
+        <p><i>Font: notícia redactada per Laia Caballé mitjançant altres notícies publicades.</i></p>
+      ç</div>
+    </div>
+
+  </div>
+
+  <!-- Modal overlay -->
+  <div class="modal-overlay" id="modalOverlay">
+    <div class="modal-content">
+      <span class="modal-close" onclick="cerrarModal()">&times;</span>
+      <h2 id="modal-title"></h2>
+      <div id="modal-img"></div>
+      <p id="modal-corta"></p>
+      <div id="modal-larga"></div>
+    </div>
+  </div>
+
+  <!-- Botón volver inicio -->
+  <a id="btnInicio" href="index.html">Inici</a>
+
+
+  <script>
+   function abrirModal(element) {
+  const noticia = element.parentElement;
+  const titulo = noticia.querySelector("h2, h3")?.innerText || "";
+  const corta = noticia.querySelector(".descripcion-corta")?.innerText || "";
+  const larga = noticia.querySelector(".descripcion-larga")?.innerHTML || "";
+
+  const overlay = document.getElementById("modalOverlay");
+  overlay.querySelector("#modal-title").innerText = titulo;
+  overlay.querySelector("#modal-img").innerHTML = ""; // aquí eliminamos la imagen
+  overlay.querySelector("#modal-corta").innerText = corta;
+  overlay.querySelector("#modal-larga").innerHTML = larga;
+
+  overlay.style.display = "flex";
+}
+
+    function cerrarModal() {
+      document.getElementById("modalOverlay").style.display = "none";
+    }
+  </script>
+
+</body>
+</html>
+
+</body>
+</html>
+
+
+
+
+
+
+
+
+

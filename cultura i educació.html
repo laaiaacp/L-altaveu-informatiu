@@ -1,0 +1,552 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <title>Cultura i educació</title>
+  <!-- Añade esto en el <head> para importar la fuente -->
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@200;300&display=swap" rel="stylesheet">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<style>
+  body {
+    font-family: 'Helvetica Neue', Helvetica, Arial, sans-serif;
+    margin: 20px;
+    background-color:#DDE8EB;
+    color:#111;
+  }
+
+  
+  h1 {
+    text-align: left;
+    font-family: 'JetBrains Mono', monospace;
+    font-weight: 200; /* extra light */
+    font-size: 50px;
+    color: #000;
+    text-transform: uppercase;
+    margin-top: 20px;
+    margin-bottom: 0px; /* casi tocando la línea */
+  }
+
+hr.title-line {
+    position: fixed;       /* fija en la ventana mientras haces scroll */
+    top: 80px;             /* ajusta según el tamaño del h1 */
+    left: 0;               /* desde la izquierda de la ventana */
+    width: 100vw;          /* ancho completo de la ventana */
+    border: none;          /* sin borde por defecto */
+    height: 1px;           /* grosor de la línea */
+    background-color: #444; 
+    z-index: 1000;         /* encima del resto de elementos */
+}
+
+
+
+
+
+
+/* Contenedor principal: izquierda grande, derecha scrollable */
+.noticias-container {
+  display: flex;
+  gap: 40px;
+  align-items: flex-start;
+  padding-top: 30px; /* espacio debajo del h1 y la línea */
+}
+
+.noticia-principal {
+  flex: 2;
+  background-color: #EFF4F6;
+  border: 1px solid #ccc;
+  border-radius: 12px;
+  padding: 20px;
+  box-shadow: 0 6px 15px rgba(0,0,0,0.1);
+  transition: transform 0.3s, box-shadow 0.3s;
+  position: relative;
+}
+.noticia-principal:hover {
+  transform: translateY(-5px) scale(1.02);
+  box-shadow: 0 12px 25px rgba(0,0,0,0.2);
+}
+
+.noticias-laterales {
+  flex: 1;
+  max-height: 80vh;
+  overflow-y: auto;
+  padding-right: 10px;
+  padding-bottom: 60px; /* espacio debajo de la última noticia */
+  border-left: 2px solid #ddd;
+  box-sizing: border-box; /* importante para que padding funcione dentro del scroll */
+}
+
+.noticia-lateral {
+  position: relative; /* para colocar la flecha absoluta */
+  background-color: #EFF4F6;
+  border: 1px solid #ddd;
+  border-radius: 10px;
+  padding: 15px;
+  margin-bottom: 40px;
+  transition: transform 0.2s, box-shadow 0.2s;
+}
+
+.noticia-lateral:hover {
+  transform: translateY(-5px) scale(1.02);
+  box-shadow: 0 10px 20px rgba(0,0,0,0.15);
+}
+
+.noticia-lateral:last-child {
+  margin-bottom: 0;
+}
+
+/* Scroll bonito */
+.noticias-laterales::-webkit-scrollbar {
+  width: 8px;
+}
+.noticias-laterales::-webkit-scrollbar-thumb {
+  background: #bbb;
+  border-radius: 4px;
+}
+.noticias-laterales::-webkit-scrollbar-track {
+  background: #f0f0f0;
+}
+
+/* Bloque superior de noticia: título + imagen */
+.noticia-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 15px;
+}
+
+.noticia-top h2,
+.noticia-top h3 {
+  flex: 1;
+  margin: 0;
+  font-weight: 600;
+  color: #1a1a1a;
+}
+
+.noticia-top img {
+  width: 165px;
+  height: 230px;
+  object-fit: cover;
+  border-radius: 6px;
+}
+
+/* Flecha visible en la esquina superior derecha */
+.flecha {
+  position: absolute;   /* ahora se ancla al recuadro */
+  top: 10px;            /* separado un poco del borde superior */
+  right: 10px;          /* separado un poco del borde derecho */
+  width: 35px;
+  height: 35px;
+  border: 2px solid #444;
+  border-radius: 50%;
+  background-color: #fff;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: transform 0.3s, border-color 0.3s, background-color 0.3s;
+  z-index: 10;
+}
+
+
+.flecha::after {
+  content: '';
+  width: 10px;
+  height: 10px;
+  border-left: 2px solid #444;
+  border-bottom: 2px solid #444;
+  transform: rotate(-45deg);
+}
+
+.flecha:hover {
+  transform: scale(1.2) rotate(-45deg);
+  border-color: #000;
+  background-color: #eee;
+}
+
+.flecha.rotada {
+  transform: rotate(180deg) scale(1.2);
+  border-color: #000;
+}
+
+
+  
+
+  .descripcion-larga { display: none; margin-top: 10px; color: #333; line-height: 1.6; }
+  .descripcion-corta { margin: 0 0 10px 0; color: #444; }
+
+  .modal-overlay {
+  position: fixed; 
+  top: 0; 
+  left: 0;
+  width: 100%; 
+  height: 100%;
+  background: rgba(0,0,0,0.5); /* ligeramente más oscuro para resaltar */
+  backdrop-filter: blur(6px); /* un poco más de blur */
+  display: none; 
+  justify-content: center; 
+  align-items: center; 
+  z-index: 2000;
+  transition: opacity 0.3s ease;
+}
+
+.modal-content {
+  background: #fff; 
+  border-radius: 20px; /* más redondeado */
+  padding: 30px; /* más espacio */
+  max-width: 600px; 
+  width: 50%; 
+  max-height: 85vh; 
+  overflow-y: auto;
+  box-shadow: 0 15px 40px rgba(0,0,0,0.2); /* sombra más suave y grande */
+  position: relative;
+  animation: fadeScaleIn 0.35s ease forwards;
+}
+
+@keyframes fadeScaleIn {
+  from { transform: scale(0.85); opacity: 0; }
+  to { transform: scale(1); opacity: 1; }
+}
+
+.modal-close {
+  position: absolute; 
+  top: 12px; 
+  right: 15px;
+  font-size: 24px; 
+  cursor: pointer; 
+  font-weight: bold; 
+  color: #111;
+  transition: color 0.2s;
+}
+
+.modal-close:hover {
+  color: #555;
+}
+
+#modal-title {
+  margin-bottom: 15px; 
+  font-size: 22px; 
+  font-weight: 700; 
+  color: #222;
+}
+
+#modal-larga {
+  line-height: 1.7; 
+  color: #333; 
+  font-size: 16px;
+}
+
+  
+
+/* Adaptación a móviles */
+@media (max-width: 768px) {
+  h1 {
+    font-size: 32px;  /* título más pequeño */
+    text-align: center;
+  }
+
+  hr.title-line {
+    top: 60px; /* baja la línea para ajustarse al nuevo tamaño */
+  }
+
+  .noticias-container {
+    flex-direction: column; /* en lugar de lado a lado, se apilan */
+    gap: 20px;
+  }
+
+  .noticia-principal,
+  .noticia-lateral {
+    flex: none;
+    width: 100%;  /* que ocupen todo el ancho */
+    margin: 0 auto;
+  }
+
+  .noticia-top {
+    flex-direction: column; /* título arriba, imagen abajo */
+    align-items: flex-start;
+  }
+
+  .noticia-top img {
+    width: 100%;
+    height: auto;  /* que no se deforme en pantallas pequeñas */
+  }
+
+  .noticias-laterales {
+    max-height: unset; /* quitar límite de altura en móvil */
+    border-left: none;
+    padding-right: 0;
+  }
+
+  .modal-content {
+    width: 90%;   /* ventana modal más ancha en móviles */
+    max-width: none;
+  }
+
+}
+
+
+  #btnInicio {
+  position: fixed;
+  bottom: 20px;
+  right: 20px;
+  background-color: #95daff;
+  color: rgb(0, 0, 0);
+  padding: 12px 18px;
+  border-radius: 8px;
+  font-size: 14px;
+  cursor: pointer;
+  z-index: 1000;
+  text-decoration: none;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+#btnInicio:hover {
+  background-color: #95daff;
+}
+
+
+</style>
+
+
+
+
+</head>
+<body>
+
+  <h1>Cultura i educació</h1>
+  <hr class="title-line">
+
+  <div class="noticias-container">
+  
+  
+  
+    <div class="noticia noticia-principal">
+ 
+ 
+     <!-- Bloque superior: título + imagen -->
+       <div class="noticia-top">
+       <h2><b>Universitats i docents pacten orientacions comunes per a la Selectivitat 2026</b></h2>
+       <img src="https://imagenes.elpais.com/resizer/v2/C7JRC5HVPNDTJA7Z5MLCMYT2BU.JPG?auth=7d207cf5095c704e9989efe66c773f3b877059a8be6acef3139dd8a8b7d91562&width=414" alt="Crecimiento económico">
+      </div>
+    
+      <!-- Header con la flecha -->
+       <div class="noticia-header" onclick="abrirModal(this)">
+       <span class="flecha"></span>
+      </div>
+
+      <!-- Descripción corta -->
+       <p class="descripcion-corta">
+       Es presenten criteris comuns i blocs compartits per a la prova d’accés a la universitat, amb l’objectiu d’igualar condicions entre comunitats autònomes.    </p>
+     
+     
+     
+     
+     <!-- Descripción larga (oculta hasta abrir modal) -->
+      <div class="descripcion-larga">
+        <p>Les universitats de tot l’Estat, juntament amb especialistes i professors de batxillerat, han arribat a un acord per a la Selectivitat 2026 que inclou orientacions comunes en estructura, correcció i criteris d’avaluació. Aquestes propostes pretenen garantir una Selectivitat més justa, on les diferències entre comunitats no suposin avantatges a uns alumnes respecte als altres</p>
+        <p>Un dels punts centrals és la definició d’uns blocs de coneixements bàsics que seran comuns entre totes les assignatures obligatòries, així com criteris de correcció harmonitzats. Això affecta aspectes formals, com la presentació i les normes gramaticals, i també la manera d’emetre errors d’ortografia i coherència.</p>
+        <p>També s’ha acordat que, tot i les diferències regionals en les dates d’examen, es mantindrà un calendari similar per reduir la disparitat entre estudiants que depenen del curs escolar local. En la fase de consulta, es va defensar que aquesta alineació ajudaria a planificar millor l’estudi i a reduir la pressió sobre els alumnes.</p>
+        <p>Alguns docents han expressat preocupació perquè, tot i aquestes orientacions, l’aplicació depèn de cada comunitat autònoma. Això podria generar discrepàncies en quant a com s’implementarà cada criteri, especialment en matèries de modalitat o exàmens específics.</p>
+        <p><i>Font: notícia redactada per Laia Caballé mitjançant altres notícies publicades.</i></p>
+      </div>
+
+    </div>
+
+
+    <!-- NOTICIA 2 -->
+    <div class="noticia noticia-lateral">
+     <!-- Bloque superior: título + imagen -->
+     <div class="noticia-top">
+        <h3><b>L’ús de la intel·ligència artificial revoluciona les aules universitàries</b></h3>
+        <img src=https://megaprofe.es/wp-content/uploads/2024/06/DALL%C2%B7E-2024-06-03-19.03.29-A-wide-image-illustrating-the-impact-of-AI-on-learning-teaching-and-education.-The-scene-should-be-a-modern-classroom-setting-with-students-of-vario.webp>
+     </div>   
+    
+     <!-- Header con la flecha -->
+       <div class="noticia-header" onclick="abrirModal(this)">
+       <span class="flecha"></span>
+      </div>
+     
+    
+     <!-- Descripción corta -->
+        <p class="descripcion-corta">
+         Universitats de Barcelona i Madrid incorporen la IA com a eina d’aprenentatge, permetent a l’alumnat personalitzar el seu ritme d’estudi i millorar la comprensió de matèries complexes.</p>
+      
+     <!-- Descripción larga -->
+      <div class="descripcion-larga">
+       <p>Cada vegada són més les facultats que aposten per integrar la intel·ligència artificial en el procés d’aprenentatge. Gràcies a aplicacions basades en IA, els estudiants poden rebre explicacions adaptades al seu nivell i fins i tot simulacions pràctiques de casos reals.</p>
+       
+       <p>Els professors destaquen que aquesta tecnologia no substitueix la docència tradicional, sinó que actua com a suport per oferir més recursos i atenció personalitzada. Per exemple, en carreres tècniques, l’ús de simuladors ajuda a entendre processos matemàtics i físics d’una manera molt més interactiva.</p>
+       
+       <p>Així mateix, els professors han rebut formació específica per poder integrar aquestes eines de manera eficaç a les classes, garantint que la tecnologia complementi els continguts i no substitueixi l’aprenentatge crític ni la interacció humana a l’aula.</p>
+       
+       <p>Els alumnes, per la seva banda, consideren que la IA és una eina útil, però reclamen també regulacions clares per evitar que es converteixi en un element de desigualtat entre aquells que en tenen més accés i els que no.</p>
+       
+       <p>En definitiva, la incorporació de la intel·ligència artificial a les universitats representa un pas endavant en la modernització de l’ensenyament superior, preparant l’alumnat per als reptes professionals del futur i fomentant una cultura d’innovació dins dels campus.</p>
+       <p><i>Font: notícia redactada per Laia Caballé mitjançant altres notícies publicades.</i></p>
+      </div>
+
+    </div>
+
+    <!-- NOTICIA 3 -->
+    <div class="noticia noticia-lateral">
+     <!-- Bloque superior: título + imagen -->
+     <div class="noticia-top">
+        <h3><b>Si no entenem el que llegim, no aprendrem</b></h3>
+        <img src=https://img.freepik.com/foto-gratis/nino-leyendo-clase_1098-1912.jpg>
+      </div>
+
+      <!-- Header con la flecha -->
+       <div class="noticia-header" onclick="abrirModal(this)">
+       <span class="flecha"></span>
+      </div>
+
+      <!-- Descripción corta -->
+       <p class="descripcion-corta">
+        En aules cada cop més complexes, amb més diversitat, on la pobresa redueix les oportunitats dels infants, els canvis són tan ràpids que no s'avança prou de pressa.</p>
+      
+     <!-- Descripción larga -->
+       <div class="descripcion-larga">
+        <p>Catalunya fa anys que no millora en comprensió lectora. Les aules cada vegada són més diverses i complexes, una complexitat que augmenta molt de pressa, molt més del que ho fan els recursos. Si no entenem el que llegim, no aprenem.</p>
+        <p>Segons alguns experts, com el neurocientífic Héctor Ruiz, la gran majoria de fracassos escolars venen derivats de fracassos lectors. Si no entenem el que llegim, no podem aprendre i no podem avançar en cap matèria. És evident que sí, la millora en la comprensió lectora ha de ser una prioritat. Aquest és un dels principals maldecaps en moltes escoles de primària. A l'escola Sant Jordi de Vilanova i la Geltrú, fa dos cursos que han redoblat esforços en la lectura.</p>
+        <p>Tots els canvis, en matèria d'educació, són lents. Calen anys i paciència per veure com les mesures i els reforços que s'impulsen per a la millora en qualsevol àmbit comencen a donar els seus fruits.
+        <p>Els mals resultats en comprensió lectora, però, no són nous. En els últims 20 anys, Catalunya només ha estat en dues ocasions lleugerament per sobre de la mitjana de l'OCDE en aquesta matèria, va ser a les proves PISA --que passen els estudiants de 15 anys-- dels anys 2012 i 2015.</p>
+        <p>A les proves de competències bàsiques --que passen cada any tots els alumnes a final d'etapa, és a dir, de 6è de primària i 4t de l'ESO--, la primària es manté el gruix d'alumnat a nivells mitjà-alt i alt, però en comprensió lectora, encara hi ha més d'un 26% d'alumnes a la franja mitjana-baixa i baixa. Aquest percentatge supera el 30% en el cas dels estudiants de 4t d'ESO.</P>
+        <p><i>Font: notícia extreta de <a href="https://www.3cat.cat/3catinfo/si-no-entenem-el-que-llegim-no-aprendrem/noticia/3370166/" target="_blank">3CAT info</a>.</p></i></p>
+     </div>
+    </div>
+
+    <!-- NOTICIA 4 -->
+    <div class="noticia noticia-lateral">
+     <!-- Bloque superior: título + imagen -->
+     <div class="noticia-top">
+        <h3><b>La rumba catalana, més enllà de la Unesco</b></h3>
+        <img src="https://barcelonaflamenco.es/wp-content/uploads/2019/03/gypsy-03-900x600.jpg" alt="Turismo récord">
+      </div>
+
+     <!-- Header con la flecha -->
+       <div class="noticia-header" onclick="abrirModal(this)">
+       <span class="flecha"></span>
+      </div>
+
+      <!-- Descripción corta -->
+      <p class="descripcion-corta">
+      El gènere musical de la rumba catalana celebra els 100 anys del naixement d’El Pescaílla i els 90 de Peret, amb l'objectiu de ser declarat patrimoni immaterial de la humanitat</p>      
+     <!-- Descripción larga -->
+     <div class="descripcion-larga">
+       <p>La rumba catalana és un dels gèneres musicals més emblemàtics de Catalunya, i enguany celebra els 100 anys del naixement d’El Pescaílla i els 90 de Peret, dues figures que van marcar la seva història. Amb motiu d’aquestes efemèrides, s’ha impulsat la candidatura per declarar la rumba patrimoni immaterial de la humanitat per la Unesco, un reconeixement que posaria en valor la seva influència cultural i social.</p>
+       <p>El procés de candidatura destaca com la rumba catalana ha sabut barrejar ritmes tradicionals gitanos amb elements del flamenc i la música popular urbana, creant un so propi i reconeixible internacionalment. Aquest gènere ha servit durant dècades com a vehicle d’expressió dels sentiments i de la quotidianitat de la comunitat gitana i del barri del Raval i Gràcia de Barcelona.</p>
+       <p>Els joves han començat a interessar-se per la rumba gràcies a noves fusions amb altres estils musicals com el trap, el pop i l’urban, fent que el gènere arribi a un públic més ampli i contemporani. A les xarxes socials, cada cop és més comú veure artistes emergents que reinterpreten clàssics i creen versions modernes, generant una connexió entre el passat i el present.</p>
+       <p>A més, diverses escoles de música i tallers culturals han començat a oferir classes de rumba catalana, amb l’objectiu de transmetre els coneixements musicals i les tècniques de guitarra i percussió pròpies d’aquest estil. Això permet als adolescents descobrir l’evolució del gènere i entendre com ha arribat fins als nostres dies.</p>
+       <p>Finalment, experts i entitats culturals consideren que la declaració de la rumba catalana com a patrimoni immaterial no només preservaria un llegat musical, sinó que també reforçaria la identitat cultural i la cohesió social. La iniciativa ha generat entusiasme entre joves i adults, i podria consolidar la rumba com una expressió artística de referència a nivell mundial.</p>
+       <p><i>Font: notícia redactada per Laia Caballé mitjançant altres notícies publicades.</i></p>
+      </div>
+    </div>
+
+    <!-- NOTICIA 5 -->
+    <div class="noticia noticia-lateral">
+      <!-- Bloque superior: título + imagen -->
+      <div class="noticia-top">
+        <h3><b>Filtració massiva: els exàmens de Selectivitat 2026 de Matemàtiques a Andalusia s’escapen a les xarxes</b></h3>
+        <img src="https://s2.ppllstatics.com/lasprovincias/www/multimedia/202106/04/media/cortadas/examen-flickr-alberto-g-kiCG-U140597257241kMC-1248x770@Las%20Provincias.jpg" alt="Turismo récord">
+      </div>
+      
+     
+      <!-- Header con la flecha -->
+       <div class="noticia-header" onclick="abrirModal(this)">
+       <span class="flecha"></span>
+      </div>
+
+
+      <!-- Descripción corta -->
+      <p class="descripcion-corta">
+      Una filtració inesperada ha provocat que els exàmens de Matemàtiques de la Selectivitat 2026 a Andalusia apareguessin en xarxes socials abans de la prova oficial.  </p>      
+     <!-- Descripción larga -->
+      <div class="descripcion-larga">
+         <P>La comunitat educativa andalusa està en estat d’alerta després que una sèrie d’exàmens de Matemàtiques de la Selectivitat 2026 s’hagin filtrat a diverses plataformes digitals. Segons fonts no oficials, els documents van aparèixer primer en un grup privat de WhatsApp i ràpidament es van difondre per Instagram i TikTok, generant un debat massiu entre estudiants i professors.</P>
+         <p>Les autoritats educatives han reaccionat immediatament, anunciant investigacions per determinar l’origen de la filtració i advertint que qualsevol intent de compartir o utilitzar els exàmens serà considerat frau acadèmic. Tot i això, molts estudiants asseguren haver vist els continguts i expressen preocupació sobre com això podria afectar la igualtat de condicions entre candidats.</p>
+         <P>Els centres d’ensenyament secundari han reforçat les mesures de seguretat i alguns han reorganitzat la distribució dels exàmens per intentar minimitzar l’impacte. Mentrestant, les xarxes socials continuen bullint amb mems, discussions i teoritzacions sobre qui podria haver filtrat els exàmens.</P>
+         <p>Experts en educació recorden que casos similars en altres comunitats han provocat anul·lacions parcials de proves o adaptacions urgents dels exàmens. En aquest sentit, els estudiants andalusos podrien haver de fer front a canvis d’última hora per garantir la transparència i la igualtat del procés selectiu.</p>
+         <p>Malgrat la polèmica, alguns estudiants veuen l’episodi com un motiu de debat sobre la pressió que comporta la Selectivitat i la necessitat de reforçar mesures de seguretat i ètica en l’educació. La situació continua evolucionant i s’espera que les autoritats facin anuncis oficials durant els pròxims dies.</p>
+         <p><i>Font: notícia redactada per Laia Caballé mitjançant altres notícies publicades.</i></p>
+        </div>
+
+    </div>
+
+    <!-- NOTICIA 6 -->
+    <div class="noticia noticia-lateral">
+     <!-- Bloque superior: título + imagen -->
+     <div class="noticia-top" id="Girona">
+        <h3><b>Fires de Girona 2025: més de 200 propostes i molts concerts en directe</b></h3>
+        <img src="https://www.girona.cat/adminwebs/docs/f/i/fires_posts_1080x1350_007_68d904eedb22e.png" alt="Formació digital">
+      </div>
+      
+     <!-- Header con la flecha -->
+       <div class="noticia-header" onclick="abrirModal(this)">
+       <span class="flecha"></span>
+      </div>
+
+
+     <!-- Descripción corta -->
+      <p class="descripcion-corta">
+      La Ludwig Band, Doctor Prats, La Fúmiga i Ginestà són els caps de cartell de la festa major que es farà del 24 d'octubre al 2 de novembre</p>      
+     <!-- Descripción larga -->
+      <div class="descripcion-larga">
+        <p>A Girona ha començat el compte enrere per a la festa major. Les Fires i Festes de Sant Narcís començaran el 24 d'octubre i es prolongaran 10 dies, fins al 2 de novembre. Encara no s'ha fet públic qui farà el pregó, però sí que han presentat el cartell i la programació d'activitats.</p>
+        <p>Les Fires de Sant Narcís 2025 recuperen l'envelat de la plaça Miquel de Palol amb algunes de les orquestres més conegudes del país. El dia 26 hi serà l'Orquestra Maravella, el dia 29 La Principal de la Bisbal i el dia 1 de novembre l'Orquestra Selvatana. Es recupera també el format de ball i concert, en una de les principals novetats de la programació. El grup Terra Endins farà la tradicional cantada d'havaneres a les escales de la catedral el dia 29. Durant les fires també han convocat el 84è concurs de Colles Sardanistes de Girona, el 66è Concurs Individual de Sardanes Revesses i hi haurà sardanes per a tothom al passeig de Francina Boris, a la plaça del Vi, a la plaça de l'U d'octubre i a la plaça de Francesc Calvet i Rubalcaba.</p>
+        <P>A l'espai de la Copeta, el dia 25 s'hi presentarà el nou projecte Bon Vent!, que recupera l'esperit i l'univers musical de Xesco Boix. El dia 29 serà el torn de Rock per Xics, i l'1 de novembre han programat Filomena 1, un espectacle interactiu i festiu basat en les tradicions catalanes. De les 200 activitats que han programat, hi haurà cercaviles amb Theatre la Toupine i la Mula Baba. El dia 25 es farà la penjada de mosques, i el dia 26 es farà la passejada de capgrossos pel Barri Vell, i un correfoc infantil amb els Trons de l'Onyar.</P>
+        <p>La celebració estrena també aquest any la marca pròpia "Fires de Girona" amb l'objectiu de reforçar-ne la identitat i que tingui més projecció. A les xarxes socials han publicat un segon cartell de fires, que inclou conceptes propis de la celebració, des del got de barraques, la fira de mostres, els diables, les mosques o l'àliga. Una marca pròpia que ha destacat l'alcalde, Lluc Salellas: "Aquesta marca pròpia ens permetrà reforçar encara més aquest sentiment de pertinença i orgull cap a la nostra festa". Les Fires i Festes de Sant Narcís s'acabaran el 2 de novembre amb el tradicional castell de focs.</p>
+        <p><i>Font: notícia extreta de <a href="https://www.3cat.cat/3catinfo/fires-de-girona-2025-mes-de-200-propostes-i-molta-musica-en-directe/noticia/3372129/" target="_blank">3CAT info</a>.</p></i></p>
+      </div>
+   </div>
+  </div>
+  <!-- Modal overlay -->
+  <div class="modal-overlay" id="modalOverlay">
+    <div class="modal-content">
+      <span class="modal-close" onclick="cerrarModal()">&times;</span>
+      <h2 id="modal-title"></h2>
+      <div id="modal-img"></div>
+      <p id="modal-corta"></p>
+      <div id="modal-larga"></div>
+    </div>
+  </div>
+
+  <!-- Botón volver inicio -->
+  <a id="btnInicio" href="index.html">Inici</a>
+
+  <script>
+   function abrirModal(element) {
+  const noticia = element.parentElement;
+  const titulo = noticia.querySelector("h2, h3")?.innerText || "";
+  const corta = noticia.querySelector(".descripcion-corta")?.innerText || "";
+  const larga = noticia.querySelector(".descripcion-larga")?.innerHTML || "";
+
+  const overlay = document.getElementById("modalOverlay");
+  overlay.querySelector("#modal-title").innerText = titulo;
+  overlay.querySelector("#modal-img").innerHTML = ""; // aquí eliminamos la imagen
+  overlay.querySelector("#modal-corta").innerText = corta;
+  overlay.querySelector("#modal-larga").innerHTML = larga;
+
+  overlay.style.display = "flex";
+}
+
+    function cerrarModal() {
+      document.getElementById("modalOverlay").style.display = "none";
+    }
+  </script>
+
+</body>
+</html>
+
+</body>
+</html>
+
+
+
+
+
+
+
+
+

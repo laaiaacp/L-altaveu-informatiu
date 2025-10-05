@@ -1,0 +1,555 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <title>Xarxes i entreteniments</title>
+  <!-- Añade esto en el <head> para importar la fuente -->
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@200;300&display=swap" rel="stylesheet">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<style>
+  body {
+    font-family: 'Helvetica Neue', Helvetica, Arial, sans-serif;
+    margin: 20px;
+    background-color:#DDE8EB;
+    color:#111;
+  }
+
+  
+  h1 {
+    text-align: left;
+    font-family: 'JetBrains Mono', monospace;
+    font-weight: 200; /* extra light */
+    font-size: 50px;
+    color: #000;
+    text-transform: uppercase;
+    margin-top: 20px;
+    margin-bottom: 0px; /* casi tocando la línea */
+  }
+
+hr.title-line {
+    position: fixed;       /* fija en la ventana mientras haces scroll */
+    top: 80px;             /* ajusta según el tamaño del h1 */
+    left: 0;               /* desde la izquierda de la ventana */
+    width: 100vw;          /* ancho completo de la ventana */
+    border: none;          /* sin borde por defecto */
+    height: 1px;           /* grosor de la línea */
+    background-color: #444; 
+    z-index: 1000;         /* encima del resto de elementos */
+}
+
+
+
+
+
+
+/* Contenedor principal: izquierda grande, derecha scrollable */
+.noticias-container {
+  display: flex;
+  gap: 40px;
+  align-items: flex-start;
+  padding-top: 30px; /* espacio debajo del h1 y la línea */
+}
+
+.noticia-principal {
+  flex: 2;
+  background-color: #EFF4F6;
+  border: 1px solid #ccc;
+  border-radius: 12px;
+  padding: 20px;
+  box-shadow: 0 6px 15px rgba(0,0,0,0.1);
+  transition: transform 0.3s, box-shadow 0.3;
+  position: relative;
+}
+.noticia-principal:hover {
+  transform: translateY(-5px) scale(1.02);
+  box-shadow: 0 12px 25px rgba(0,0,0,0.2);
+}
+
+.noticias-laterales {
+  flex: 1;
+  max-height: 80vh;
+  overflow-y: auto;
+  padding-right: 10px;
+  padding-bottom: 60px; /* espacio debajo de la última noticia */
+  border-left: 2px solid #ddd;
+  box-sizing: border-box; /* importante para que padding funcione dentro del scroll */
+}
+
+.noticia-lateral {
+  position: relative; /* para colocar la flecha absoluta */
+  background-color: #EFF4F6;
+  border: 1px solid #ddd;
+  border-radius: 10px;
+  padding: 15px;
+  margin-bottom: 40px;
+  transition: transform 0.2s, box-shadow 0.2s;
+}
+
+.noticia-lateral:hover {
+  transform: translateY(-5px) scale(1.02);
+  box-shadow: 0 10px 20px rgba(0,0,0,0.15);
+}
+
+.noticia-lateral:last-child {
+  margin-bottom: 0;
+}
+
+/* Scroll bonito */
+.noticias-laterales::-webkit-scrollbar {
+  width: 8px;
+}
+.noticias-laterales::-webkit-scrollbar-thumb {
+  background: #bbb;
+  border-radius: 4px;
+}
+.noticias-laterales::-webkit-scrollbar-track {
+  background: #f0f0f0;
+}
+
+/* Bloque superior de noticia: título + imagen */
+.noticia-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 15px;
+}
+
+.noticia-top h2,
+.noticia-top h3 {
+  flex: 1;
+  margin: 0;
+  font-weight: 600;
+  color: #1a1a1a;
+}
+
+.noticia-top img {
+  width: 165px;
+  height: 230px;
+  object-fit: cover;
+  border-radius: 6px;
+}
+
+/* Flecha más visible en la esquina superior derecha */
+/* Flecha visible en la esquina superior derecha */
+.flecha {
+  position: absolute;   /* ahora se ancla al recuadro */
+  top: 10px;            /* separado un poco del borde superior */
+  right: 10px;          /* separado un poco del borde derecho */
+  width: 35px;
+  height: 35px;
+  border: 2px solid #444;
+  border-radius: 50%;
+  background-color: #fff;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: transform 0.3s, border-color 0.3s, background-color 0.3s;
+  z-index: 10;
+}
+
+
+.flecha::after {
+  content: '';
+  width: 10px;
+  height: 10px;
+  border-left: 2px solid #444;
+  border-bottom: 2px solid #444;
+  transform: rotate(-45deg);
+}
+
+.flecha:hover {
+  transform: scale(1.2) rotate(-45deg);
+  border-color: #000;
+  background-color: #eee;
+}
+
+.flecha.rotada {
+  transform: rotate(180deg) scale(1.2);
+  border-color: #000;
+}
+
+
+  
+
+  .descripcion-larga { display: none; margin-top: 10px; color: #333; line-height: 1.6; }
+  .descripcion-corta { margin: 0 0 10px 0; color: #444; }
+
+  .modal-overlay {
+  position: fixed; 
+  top: 0; 
+  left: 0;
+  width: 100%; 
+  height: 100%;
+  background: rgba(0,0,0,0.5); /* ligeramente más oscuro para resaltar */
+  backdrop-filter: blur(6px); /* un poco más de blur */
+  display: none; 
+  justify-content: center; 
+  align-items: center; 
+  z-index: 2000;
+  transition: opacity 0.3s ease;
+}
+
+.modal-content {
+  background: #fff; 
+  border-radius: 20px; /* más redondeado */
+  padding: 30px; /* más espacio */
+  max-width: 600px; 
+  width: 50%; 
+  max-height: 85vh; 
+  overflow-y: auto;
+  box-shadow: 0 15px 40px rgba(0,0,0,0.2); /* sombra más suave y grande */
+  position: relative;
+  animation: fadeScaleIn 0.35s ease forwards;
+}
+
+@keyframes fadeScaleIn {
+  from { transform: scale(0.85); opacity: 0; }
+  to { transform: scale(1); opacity: 1; }
+}
+
+.modal-close {
+  position: absolute; 
+  top: 12px; 
+  right: 15px;
+  font-size: 24px; 
+  cursor: pointer; 
+  font-weight: bold; 
+  color: #111;
+  transition: color 0.2s;
+}
+
+.modal-close:hover {
+  color: #555;
+}
+
+#modal-title {
+  margin-bottom: 15px; 
+  font-size: 22px; 
+  font-weight: 700; 
+  color: #222;
+}
+
+#modal-larga {
+  line-height: 1.7; 
+  color: #333; 
+  font-size: 16px;
+}
+
+  
+
+/* Adaptación a móviles */
+@media (max-width: 768px) {
+  h1 {
+    font-size: 32px;  /* título más pequeño */
+    text-align: center;
+  }
+
+  hr.title-line {
+    top: 60px; /* baja la línea para ajustarse al nuevo tamaño */
+  }
+
+  .noticias-container {
+    flex-direction: column; /* en lugar de lado a lado, se apilan */
+    gap: 20px;
+  }
+
+  .noticia-principal,
+  .noticia-lateral {
+    flex: none;
+    width: 100%;  /* que ocupen todo el ancho */
+    margin: 0 auto;
+  }
+
+  .noticia-top {
+    flex-direction: column; /* título arriba, imagen abajo */
+    align-items: flex-start;
+  }
+
+  .noticia-top img {
+    width: 100%;
+    height: auto;  /* que no se deforme en pantallas pequeñas */
+  }
+
+  .noticias-laterales {
+    max-height: unset; /* quitar límite de altura en móvil */
+    border-left: none;
+    padding-right: 0;
+  }
+
+  .modal-content {
+    width: 90%;   /* ventana modal más ancha en móviles */
+    max-width: none;
+  }
+
+
+}
+#btnInicio {
+  position: fixed;
+  bottom: 20px;
+  right: 20px;
+  background-color: #95daff;
+  color: rgb(0, 0, 0);
+  padding: 12px 18px;
+  border-radius: 8px;
+  font-size: 14px;
+  cursor: pointer;
+  z-index: 1000;
+  text-decoration: none;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+#btnInicio:hover {
+  background-color: #95daff;
+}
+</style>
+
+
+
+
+</head>
+<body>
+
+  <h1>Xarxes i entreteniment</h1>
+  <hr class="title-line">
+
+  <div class="noticias-container">
+  
+  
+  
+    <div class="noticia noticia-principal">
+ 
+ 
+     <!-- Bloque superior: título + imagen -->
+       <div class="noticia-top">
+       <h2><b> YouTube pagarà 21 milions per haver tancat el canal de Trump</b></h2>
+       <img src="https://cdn.pixabay.com/photo/2022/01/21/00/38/youtube-icon-6953527_1280.jpg" alt="Crecimiento económico">
+      </div>
+    
+      <!-- Header con la flecha -->
+       <div class="noticia-header" onclick="abrirModal(this)">
+       <span class="flecha"></span>
+      </div>
+
+      <!-- Descripción corta -->
+      <p class="descripcion-corta">
+      Es fa públic l'acord judicial per tancar el ligiti, que preveu que 18 milions es destinaran a la construcció d'un gran saló de ball a la Casa Blanca  </p>     
+     
+     <!-- Descripción larga (oculta hasta abrir modal) -->
+      <div class="descripcion-larga">
+       <p>El 12 de gener de 2021, YouTube va suspendre el compte de Donald Trump al·legant que havia violat les normes de la plataforma i que les seves publicacions podien incitar a la violència en un escenari de disturbis com els del 6 de gener de 2021. A través del seu canal, Trump va demanar una impugnació física del resultat de les eleccions presidencials, mentre centenars de manifestants assaltaven el Capitoli per protestar per la certificació de la victòria de Joe Biden, un esdeveniment que va commocionar els Estats Units i el món i que va causar la mort de cinc persones.</p>
+       <P>Google ha acceptat pagar prop de 21 milions d'euros (24,5 milions de dòlars) per resoldre les demandes presentades per Donald Trump contra la seva filial YouTube per haver tancat el seu canal després de l'assalt al Capitoli, el 6 de gener de 2021, segons un document judicial publicat dilluns. El lloc web de vídeos en línia és l'última plataforma que arriba a un acord amb el president dels Estats Units per resoldre una demanda després de Meta i X (anteriorment Twitter), així com altres mitjans de comunicació.</P>
+       <p>Els advocats del president han indicat que uns 18 milions d'euros s'ingressarien a un fideïcomís la missió del qual, entre altres coses, és finançar la construcció d'un saló de ball gegantí a la Casa Blanca. La resta anirà a un grapat d'altres demandants que es van unir a Trump, entre elles les conservadores Austen Fletcher i Naomi Wolf, que publiquen regularment teories de la conspiració.</p>
+       <p>Experts legals han considerat que els arguments legals de Trump eren insuficients. Tribunals han dictaminat que les empreses de xarxes socials -- que són privades-- tenen el dret de la Primera Esmena a moderar el contingut com vulguin i decidir el contingut que es publica o no, un principi que té prioritat sobre el d'una possible vulneració de la llibertat d'expressió. Malgrat això, Trump ha aconseguit acords favorables amb altres gegants tecnològics i mitjans de comunicació als quals ha acusat de maltractar-lo. YouTube no va restaurar el compte de Donald Trump fins al març del 2023, i, ara, finalment Google ha estat el tercer gegant tecnològic a acceptar pagar, com han fet Facebook de Meta i X ( abans Twitter) propietat d'Elon Musk, quan era assessor presidencial.</p>
+       <p><i>Font: notícia redactada per Laia Caballé mitjançant altres notícies publicades.</i></p>
+      </div>
+
+
+
+    </div>
+
+
+    <!-- NOTICIA 2 -->
+    <div class="noticia noticia-lateral">
+     <!-- Bloque superior: título + imagen -->
+     <div class="noticia-top">
+        <h3><b> Catalunya multa la companyia que modera TikTok a Barcelona per no cuidar la salut mental dels moderadors</b></h3>
+        <img src=https://imagenes.elpais.com/resizer/v2/2SFAAOPV3UHLZMIVQTGVF4FVQI.jpg?auth=ac9c5ef3baac835d05b5772286ce66ecf54686c35a7299cd86669db5762a67e1&width=1960&height=1103&smart=true>
+     </div>   
+    
+     <!-- Header con la flecha -->
+       <div class="noticia-header" onclick="abrirModal(this)">
+       <span class="flecha"></span>
+      </div>
+     
+    
+     <!-- Descripción corta -->
+     <p class="descripcion-corta">
+       La Inspecció de Treball de Catalunya ha sancionat Majorel, que modera continguts de TikTok a Barcelona, amb 15.000 €, perquè no protegeix suficientment la salut mental dels seus treballadors. Estan exposats diàriament a vídeos molt durs i falta de suport.</p>     
+     
+     <!-- Descripción larga -->
+      
+     <div class="descripcion-larga">
+       <p>La Inspecció de Treball de Catalunya ha fet pública una decisió que ha tingut molta repercussió: sancionar amb una multa de 15.000 euros Majorel, l’empresa encarregada de moderar continguts de TikTok des de Barcelona. Aquesta companyia treballa amb centenars de persones que tenen una feina complexa i molt poc visible: són els que revisen els vídeos que milers d’usuaris pengen cada dia per assegurar que no vulnerin les normes de la plataforma. El problema és que aquests moderadors sovint han d’exposar-se a imatges de violència explícita, pornografia infantil, autolesions o continguts d’odi. I segons la investigació, Majorel no ha implementat les mesures necessàries per protegir la seva salut psicològica davant d’aquesta pressió diària.</p>       
+       <p>La sanció destaca que l’empresa no va advertir de manera clara i suficient els riscos psicosocials als treballadors quan van ser contractats, ni tampoc els va oferir les eines adequades per afrontar-los. En comptes de donar-los una formació completa sobre com gestionar l’impacte emocional d’aquest tipus de continguts, molts moderadors es van trobar de cop amb vídeos molt durs, sense estar preparats. Alguns expliquen que, després de poques setmanes de feina, ja patien malsons recurrents, problemes d’ansietat o sensació de desgast emocional. La denúncia també remarca que les pauses o suports psicològics eren escassos i no estaven ben organitzats, fet que agreujava encara més el problema.</p>
+       <p>A més, la realitat dels moderadors és encara més complicada perquè treballen amb objectius de productivitat molt exigents: han de revisar un nombre molt alt de vídeos cada hora i prendre decisions ràpides sobre si s’han d’eliminar o mantenir. Aquesta pressió, sumada al tipus de continguts que veuen, crea un entorn de treball que pot resultar insostenible per a moltes persones. Treballar a un ritme tan intens mentre veus assassinats, abusos o autolesions no només desgasta, sinó que pot acabar generant traumes i problemes psicològics greus. Segons els sindicats, el que es necessitaria és una reducció de la càrrega de feina, més temps de descans i sobretot un acompanyament psicològic real i constant.</p>
+       <p>Els propis treballadors han denunciat en diverses ocasions que el suport que reben és insuficient i que sovint se senten sols davant d’una tasca tan delicada. Alguns han relatat a mitjans com RAC1 que hi ha dies en què veuen diversos vídeos seguits amb continguts molt impactants —des de maltractaments fins a suïcidis retransmesos en directe— i que, tot i sortir-ne afectats, han de continuar treballant sense aturar-se gaire. Aquesta situació, expliquen, fa que molts acabin marxant de la feina al cap de pocs mesos perquè no poden aguantar el nivell d’estrès. El que demanen no és només una compensació econòmica, sinó també una millor gestió dels riscos i un entorn laboral més humà.</p>
+       <p>La multa de la Inspecció de Treball pot semblar petita si es compara amb els beneficis gegants de TikTok i de les empreses subcontractades, però és un primer pas important per posar sobre la taula una realitat sovint invisible: la moderació de continguts té un cost altíssim per a la salut mental dels qui la fan possible. Per a la joventut usuària de TikTok, aquesta notícia pot semblar llunyana, però en realitat té molt a veure amb el que consumim cada dia: gràcies a aquests moderadors, molts vídeos perillosos o il·legals no arriben a nosaltres. El debat que s’obre ara és fins a quin punt les grans plataformes han d’assumir responsabilitats i invertir en cuidar les persones que fan aquesta feina tan necessària. Perquè sense ells, les xarxes socials que utilitzem cada dia serien un lloc molt més fosc i insegur.</p>
+       <p><i>Font: notícia redactada per Laia Caballé mitjançant altres notícies publicades.</i></p>
+      </div>
+
+
+
+
+    </div>
+
+    <!-- NOTICIA 3 -->
+    <div class="noticia noticia-lateral" id="Goya">
+     <!-- Bloque superior: título + imagen -->
+     <div class="noticia-top">
+        <h3><b>Barcelona acollirà els Premis Goya 2026: la cultura catalana al centre del  panorama audiovisual</b></h3>
+        <img src=https://noticine.com/images/00000525/280525B.jpg>
+     </div>
+
+      <!-- Header con la flecha -->
+       <div class="noticia-header" onclick="abrirModal(this)">
+       <span class="flecha"></span>
+      </div>
+
+      <!-- Descripción corta -->
+      <p class="descripcion-corta">
+       Barcelona serà la seu de la gala dels Premis Goya el 2026. És una aposta forta que reconeix la creixent potència de l’audiovisual català.    </p>     
+      
+       
+     <!-- Descripción larga -->
+      <div class="descripcion-larga">
+       <p>La notícia ha estat rebuda amb entusiasme: Barcelona serà la ciutat que acollirà la gala dels Premis Goya l’any 2026. Aquesta decisió, anunciada recentment per l’Acadèmia del Cinema Espanyol, representa molt més que un simple canvi d’ubicació. Suposa posar la cultura catalana en el focus internacional i reconèixer el paper fonamental que la ciutat i la seva indústria tenen dins el panorama audiovisual de l’Estat. No és la primera vegada que els Goya surten de Madrid, però cada vegada que això passa es genera un impacte molt positiu en la ciutat amfitriona, que es converteix en aparador mediàtic durant dies. Per a Barcelona, això significa situar-se de ple al mapa del cinema i reforçar la seva imatge com a capital cultural i cosmopolita.</p>
+       <p>L’elecció de Barcelona no és casual. La ciutat compta amb una llarga trajectòria de festivals, rodatges i projectes audiovisuals que han deixat empremta arreu del món. De fet, molts films de renom internacional s’han gravat als seus carrers, aprofitant l’arquitectura modernista, les platges i la seva atmosfera vibrant. A més, la indústria del cinema català ha crescut molt els darrers anys, amb directors, guionistes i actors que han aconseguit reconeixement internacional. La gala dels Goya del 2026 serà, doncs, una oportunitat per donar visibilitat a aquest talent i mostrar que Barcelona no només és un escenari ideal per filmar, sinó també un punt clau de creació artística i tècnica.</p>
+       <p>Per als joves i per a les noves generacions de creadors, aquest esdeveniment pot ser un punt d’inflexió. Molts estudiants de cinema, comunicació i arts escèniques veuran com la seva ciutat es converteix, per unes setmanes, en el centre d’atenció dels mitjans de tot Espanya. Això pot generar oportunitats, trobades amb professionals i fins i tot projectes nous que neixin d’aquestes connexions. A més, el fet que Barcelona sigui tan activa a xarxes socials farà que l’esdeveniment no es quedi només dins d’un teatre, sinó que es multipliqui a Instagram, TikTok i X (Twitter), on es compartirà cada detall de les gales, catifes vermelles i moments virals.</p>
+       <p>També cal tenir en compte l’impacte econòmic i turístic que tindrà la celebració dels Goya a Barcelona. Les gales d’aquest nivell no només atrauen actors i cineastes, sinó també mitjans de comunicació, empreses i visitants d’arreu. Els hotels, restaurants i espais culturals de la ciutat es beneficiaran d’aquest augment de públic, i la imatge internacional de Barcelona sortirà reforçada. És una ocasió per mostrar la seva capacitat d’organitzar grans esdeveniments, però també per subratllar la importància de la cultura com a motor econòmic i social.</p>
+       <P>En definitiva, que els Premis Goya del 2026 se celebrin a Barcelona no és només una qüestió simbòlica: és un reconeixement a la creativitat i a l’esforç de la indústria audiovisual catalana. Serà un esdeveniment que barrejarà cinema, cultura i ciutat, i que donarà protagonisme als creadors joves i als talents emergents que ja estan marcant el futur del sector. La cita promet convertir-se en una festa no només per al cinema, sinó per a tota la ciutat, que tindrà l’oportunitat de demostrar que sap ser amfitriona de grans moments culturals i mediàtics.</P>
+       <p><i>Font: notícia redactada per Laia Caballé mitjançant altres notícies publicades.</i></p>
+      </div>
+
+
+
+    </div>
+
+    <!-- NOTICIA 4 -->
+    <div class="noticia noticia-lateral">
+     <!-- Bloque superior: título + imagen -->
+     <div class="noticia-top">
+        <h3><b>Més pel·lícules doblades i subtitulades en català: noves estrenes que ho fan possible</b></h3>
+        <img src="https://cdn.hobbyconsolas.com/sites/navi.axelspringer.es/public/media/image/2016/06/607612-proximas-peliculas-pixar-despues-buscando-dory.jpg?tf=3840x" alt="Turismo récord">
+      </div>
+
+     <!-- Header con la flecha -->
+       <div class="noticia-header" onclick="abrirModal(this)">
+       <span class="flecha"></span>
+      </div>
+
+      <!-- Descripción corta -->
+      <p class="descripcion-corta">
+       Aquesta setmana arriben als cinemes de Catalunya títols com <span class="cursiva">Jurassic World</span>: el renéixer doblada al català i altres pel·lícules subtitulades. Un pas important per fer el cinema més accessible en la nostra llengua. </p>     
+     
+     <div class="descripcion-larga">
+       <p>Aquesta setmana els cinemes de Catalunya s’omplen de novetats doblades i subtitulades en català, i entre les més esperades hi ha dues propostes que faran les delícies tant dels fans de l’acció com dels amants de l’animació japonesa. D’una banda, arriba  <span class="cursiva">Jurassic World: El Renaixer</span>, la nova entrega de la mítica saga de dinosaures que ha marcat generacions i que continua expandint un univers ple de criatures prehistòriques i aventures espectaculars. De l’altra, es presenta <span class="cursiva">Detectiu Conan: One-Eyed Flashback</span>, la nova pel·lícula del famós detectiu adolescent que s’ha convertit en un fenomen mundial. Que aquestes dues estrenes estiguin disponibles en català és una notícia molt rellevant perquè suposa un pas més en la normalització de la llengua al cinema i una oportunitat perquè els espectadors gaudeixin de grans produccions sense haver de renunciar a la seva llengua pròpia.</p>
+       <p><span class="cursiva">Jurassic World: El Renaixer</span> promet emocions fortes i grans dosis d’adrenalina. La saga, que va començar als anys 90 amb Jurassic Park, ha aconseguit mantenir-se viva amb els anys gràcies a històries que combinen ciència, aventura i espectacle visual. Ara, els dinosaures tornen a la gran pantalla amb escenes plenes d’acció i efectes especials impressionants, ideals per veure al cinema en pantalla gran. Poder viure aquesta experiència en català és un element afegit que fa encara més proper el film, sobretot per al públic jove i adolescent, que pot seguir la trama sense perdre’s res i connectar amb els personatges d’una manera més natural.</p>
+       <p>Paral·lelament, <span classs="cursiva"> Detectiu Conan: One-Eyed Flashback</span> arriba amb la força d’una saga d’anime que ja és llegendària. El personatge creat per Gosho Aoyama continua captivant fans a tot el món amb misteris plens d’intel·ligència i intriga. Aquesta nova entrega ofereix una història que barreja enigmes complexos amb l’estil visual propi de l’anime, que enganxa tant els seguidors més fidels com els nous espectadors que descobreixen Conan per primera vegada. El fet que la pel·lícula es pugui veure en català ajuda a acostar l’anime al públic local, i també envia un missatge clar: la cultura japonesa i la catalana poden trobar punts de trobada i enriquir-se mútuament a través de la traducció i l’adaptació.</p>
+       <p>Aquestes estrenes no són casos aïllats, sinó que formen part d’un projecte més ampli per incrementar l’oferta audiovisual en català. Des de fa un temps, la Generalitat i diverses entitats culturals treballen amb distribuïdores i plataformes per assegurar que cada cop més pel·lícules internacionals arribin a les sales en català, ja sigui doblades o amb subtítols. Això permet que els espectadors puguin escollir lliurement i, alhora, reforça la presència del català en un dels espais més influents de la cultura actual: el cinema comercial. Per als joves, és una manera de veure que el català pot ser present en les mateixes històries que veuen els seus amics arreu del món.</p>
+       <p>En definitiva, que <span class="cursiva">Jurassic World: El Renaixer i Detectiu Conan: One-Eyed Flashback</span> s’estrenin en català és molt més que una anècdota: és una victòria cultural i lingüística. Aporta noves opcions d’oci, fa que el català estigui present en grans universos de ficció i ofereix a les noves generacions una experiència més rica i pròxima. Si el cinema és un espai on es creen emocions i records, poder viure’ls en la pròpia llengua fa que aquests moments siguin encara més especials. Aquest camí, que combina entreteniment i normalització lingüística, marca un futur esperançador on el català no només sobreviu, sinó que juga un paper protagonista en la cultura global.</p>
+       <p><i>Font: notícia redactada per Laia Caballé mitjançant altres notícies publicades.</i></p>
+      </div>
+
+
+
+    </div>
+
+    <!-- NOTICIA 5 -->
+    <div class="noticia noticia-lateral">
+      <!-- Bloque superior: título + imagen -->
+      <div class="noticia-top">
+        <h3><b>L’Ajuntament de Barcelona abandona la xarxa social X com a canal habitual informatiu</b></h3>
+        <img src="https://owlead.com/wp-content/uploads/2024/08/Mesa-de-trabajo-19-copia.png" alt="Startups">
+      </div>
+     
+      <!-- Header con la flecha -->
+       <div class="noticia-header" onclick="abrirModal(this)">
+       <span class="flecha"></span>
+      </div>
+
+
+      <!-- Descripción corta -->
+      <p class="descripcion-corta">
+       L’Ajuntament de Barcelona ha deixat d’utilitzar la plataforma X (ex-Twitter) per a la major part de les seves comunicacions, llevat emergències i mobilitat. Es considera una oportunitat per apostar per canals alternatius més diversos. </p>     
+     
+     <div class="descripcion-larga">
+       <p>L’Ajuntament de Barcelona ha anunciat una decisió que marca un abans i un després en la manera de comunicar-se amb la ciutadania: deixar d’utilitzar la xarxa social X (anteriorment coneguda com Twitter) com a canal habitual d’informació. La mesura no és un caprici, sinó una resposta a la pèrdua de fiabilitat i estabilitat d’aquesta plataforma des que està sota la gestió d’Elon Musk. Els responsables municipals han destacat que X ja no ofereix les garanties necessàries de qualitat ni de seguretat per funcionar com a canal institucional. Per això, s’ha decidit reforçar altres vies de comunicació més fiables i que permetin arribar de manera clara i directa a la ciutadania, sense dependre tant d’una xarxa social que ha anat canviant molt en poc temps.</p>
+       <p>Després d’anys en què Twitter/X havia estat una eina clau per comunicar emergències, avisos de trànsit o notícies de darrer minut, l’Ajuntament considera que la plataforma ha perdut la seva utilitat com a servei públic. Molts usuaris han deixat d’utilitzar-la i, a més, el tipus de continguts que hi circulen sovint no té res a veure amb la informació institucional. Davant d’aquest panorama, Barcelona ha volgut apostar per diversificar la seva presència digital: potenciarà canals com Instagram, Facebook i TikTok, a més dels espais web oficials i l’app municipal, que permeten transmetre missatges amb més control i millor adaptació als diferents públics, especialment els més joves.</p>
+       <p>Aquesta decisió també té a veure amb un canvi de tendència general en el consum d’informació. Les noves generacions ja no fan servir X com a font principal de notícies, sinó que prefereixen altres xarxes més visuals i interactives. A través d’Instagram o TikTok, els missatges institucionals poden arribar amb vídeos, infografies i continguts més fàcils d’entendre, cosa que resulta molt més atractiva per al públic adolescent i jove. L’Ajuntament és conscient que, si vol continuar connectant amb els ciutadans més actius a les xarxes, ha d’adaptar-se als seus hàbits i maneres de consumir informació.</p>
+       <p>Alhora, deixar enrere X també envia un missatge simbòlic sobre el paper de les institucions en l’era digital. No es tracta només de comunicar, sinó també de vetllar per la qualitat i la seguretat dels canals utilitzats. Les polèmiques constants de la plataforma, la presència creixent de discursos d’odi i la manca de moderació han estat factors que han pesat molt en la decisió. L’Ajuntament ha remarcat que vol prioritzar canals que permetin establir una relació més sana i constructiva amb la ciutadania, evitant entorns digitals on les fake news i la desinformació són cada cop més habituals.</p>
+       <p>En definitiva, la sortida de l’Ajuntament de Barcelona de X com a canal habitual no vol dir que desaparegui completament d’aquesta xarxa, però sí que deixa clar que ja no serà el punt central de la seva estratègia de comunicació. És un pas que s’alinea amb el que estan fent altres institucions i mitjans d’arreu del món, que han vist com la plataforma ha perdut rellevància i credibilitat. Per als barcelonins, això vol dir que, a partir d’ara, les notícies i avisos importants s’hauran de seguir de manera prioritària a través de l’app municipal, la web oficial i xarxes socials més properes i dinàmiques. Una manera de posar-se al dia i acostar la informació allà on realment és la gent.</p>
+       <p><i>Font: notícia redactada per Laia Caballé mitjançant altres notícies publicades.</i></p>
+      </div>
+   </div>
+
+   <!-- NOTICIA 6 -->
+    <div class="noticia noticia-lateral">
+     <!-- Bloque superior: título + imagen -->
+     <div class="noticia-top">
+        <h3><b>. El Nacional supera els 100.000 seguidors a TikTok i es converteix  en referent per a les noves generacions</b></h3>
+        <img src="https://media.es.wired.com/photos/65009103025175f1ae263249/1:1/w_1592,h_1592,c_limit/Tik-Tok-EU-Data-Centers-Business-1258278519.jpg" alt="Formació digital">
+      </div>
+      
+     <!-- Header con la flecha -->
+       <div class="noticia-header" onclick="abrirModal(this)">
+       <span class="flecha"></span>
+      </div>
+
+
+     <!-- Descripción corta -->
+     <p class="descripcion-corta">
+       El mitjà digital El Nacional ha aconseguit més de 100.000 seguidors a TikTok, cosa que reforça la seva presència entre els joves i el seu paper com a espai informatiu en català. </p>
+     
+     <div class="descripcion-larga">
+       <p> "El Nacional.cat" ha creuat una fita important: ha arribat a 100.000 seguidors a TikTok, una xifra que no només destaca pel nombre en si, sinó pel simbolisme que té dins del panorama mediàtic català. En un moment en què els joves consumeixen cada cop més continguts curts, visuals i immediats, incorporar-se de forma potent a TikTok és clau per arribar a audiències que potser no llegeixen diaris tradicionals o no segueixen tant les xarxes socials més formals. Amb aquest nombre de seguidors, El Nacional no només augmenta la seva petjada digital, sinó que es consolida com una veu que sap adaptar-se als nous tempos de consum de notícies i continguts cultura-joves.</p>
+       <p>El creixement a TikTok no és casual: ha estat fruit d’una estratègia que barreja continguts informatius, formats visuals i una veu clara en català. Els vídeos breus, les píndoles explicatives, els resums d’actualitat i els continguts adaptats a les tendències del moment (memes, repte, reutilització de sons virals) fan que El Nacional arribi a gent que, d’altra manera, potser no s’informaria pels canals més convencionals. Això significa que no només volen ser vistos, sinó que volen ser rellevants, connectar amb qui busca informació fàcil d’entendre i visualment potent, i fer-ho amb la llengua que molts joves volen que s’utilitzi.</p>
+       <p>A més, sobre aquesta base han sabut mantenir un criteri de rigor i personalitat. Ser un mitjà en català amb presència forta a TikTok vol dir que tens la responsabilitat de combinar l’entreteniment amb la credibilitat. No totes les peces poden ser virals, però sí han de reflectir bones fonts, claredat informativa i identitat local. Això ajuda no només a fidelitzar audiències, sinó a reforçar la idea que consumir contingut en català no vol dir renunciar a qualitat ni a exigència. Es tracta de demostrar que la llengua no és una barrera, sinó una oportunitat per destacar.</p>
+       <p>El fet que sigui un mitjà amb continguts informatius en català el que aconsegueixi aquesta fita diu molt de les demandes reals del públic jove. En molts casos, aquests joves volen veure notícies d’allò que els passa, de la seva ciutat, del seu país, però tractades d’una manera actual, propera i accessible. No només volen el que passa, sinó també que es parli com ells, que s’expliqui clar, amb humor, amb velocitat, amb vídeos que no se’t facin llargs però que aportin. I el català, lluny de ser una opció “minoritària”, esdevé cada cop més una opció natural per a molts.</p>
+       <p>Aquesta fita podria marcar un punt d’inflexió pel que fa al panorama mediàtic digital en català. Per una banda, pot estimular altres mitjans perquè apostin més per formats semblants (TikTok, Reels, vídeos curts), per l’altra podria ajudar a aconseguir més suport institucional i inversions per a producció de continguts digitals en català. I per nosaltres, el públic jove, significa tenir més opcions, tenir veu, veure reflexada la nostra realitat i cultura en les xarxes que utilitzem cada dia. Si tot segueix així, potser veurem més mitjans que obren camí i que facin del català una llengua també de tendències a TikTok, no només de notícies serioses.</p>
+       <p><i>Font: notícia redactada per Laia Caballé mitjançant altres notícies publicades.</i></p>
+      </div>
+ </div>
+  
+ <!-- Modal overlay -->
+  <div class="modal-overlay" id="modalOverlay">
+    <div class="modal-content">
+      <span class="modal-close" onclick="cerrarModal()">&times;</span>
+      <h2 id="modal-title"></h2>
+      <div id="modal-img"></div>
+      <p id="modal-corta"></p>
+      <div id="modal-larga"></div>
+    </div>
+  </div>
+
+  <!-- Botón volver inicio -->
+ <a id="btnInicio" href="index.html">Inici</a>
+
+  <script>
+   function abrirModal(element) {
+  const noticia = element.parentElement;
+  const titulo = noticia.querySelector("h2, h3")?.innerText || "";
+  const corta = noticia.querySelector(".descripcion-corta")?.innerText || "";
+  const larga = noticia.querySelector(".descripcion-larga")?.innerHTML || "";
+
+  const overlay = document.getElementById("modalOverlay");
+  overlay.querySelector("#modal-title").innerText = titulo;
+  overlay.querySelector("#modal-img").innerHTML = ""; // aquí eliminamos la imagen
+  overlay.querySelector("#modal-corta").innerText = corta;
+  overlay.querySelector("#modal-larga").innerHTML = larga;
+
+  overlay.style.display = "flex";
+}
+
+    function cerrarModal() {
+      document.getElementById("modalOverlay").style.display = "none";
+    }
+  </script>
+
+</body>
+</html>
+
+</body>
+</html>
+
+
+
+
+
+
+
+
+

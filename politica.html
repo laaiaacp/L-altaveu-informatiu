@@ -1,0 +1,571 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <title>Política</title>
+  <!-- Añade esto en el <head> para importar la fuente -->
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@200;300&display=swap" rel="stylesheet">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<style>
+  body {
+    font-family: 'Helvetica Neue', Helvetica, Arial, sans-serif;
+    margin: 20px;
+    background-color:#DDE8EB;
+    color:#111;
+  }
+
+  
+  h1 {
+    text-align: left;
+    font-family: 'JetBrains Mono', monospace;
+    font-weight: 200; /* extra light */
+    font-size: 50px;
+    color: #000;
+    text-transform: uppercase;
+    margin-top: 20px;
+    margin-bottom: 0px; /* casi tocando la línea */
+  }
+
+hr.title-line {
+    position: fixed;       /* fija en la ventana mientras haces scroll */
+    top: 80px;             /* ajusta según el tamaño del h1 */
+    left: 0;               /* desde la izquierda de la ventana */
+    width: 100vw;          /* ancho completo de la ventana */
+    border: none;          /* sin borde por defecto */
+    height: 1px;           /* grosor de la línea */
+    background-color: #444; 
+    z-index: 1000;         /* encima del resto de elementos */
+}
+
+
+
+
+
+
+/* Contenedor principal: izquierda grande, derecha scrollable */
+.noticias-container {
+  display: flex;
+  gap: 40px;
+  align-items: flex-start;
+  padding-top: 30px; /* espacio debajo del h1 y la línea */
+}
+
+.noticia-principal {
+  flex: 2;
+  background-color: #EFF4F6;
+  border: 1px solid #ccc;
+  border-radius: 12px;
+  padding: 20px;
+  box-shadow: 0 6px 15px rgba(0,0,0,0.1);
+  transition: transform 0.3s, box-shadow 0.3s;
+  position: relative;
+}
+.noticia-principal:hover {
+  transform: translateY(-5px) scale(1.02);
+  box-shadow: 0 12px 25px rgba(0,0,0,0.2);
+}
+
+.noticias-laterales {
+  flex: 1;
+  max-height: 80vh;
+  overflow-y: auto;
+  padding-right: 10px;
+  padding-bottom: 60px; /* espacio debajo de la última noticia */
+  border-left: 2px solid #ddd;
+  box-sizing: border-box; /* importante para que padding funcione dentro del scroll */
+}
+
+.noticia-lateral {
+  position: relative; /* para colocar la flecha absoluta */
+  background-color: #EFF4F6;
+  border: 1px solid #ddd;
+  border-radius: 10px;
+  padding: 15px;
+  margin-bottom: 40px;
+  transition: transform 0.2s, box-shadow 0.2s;
+}
+
+.noticia-lateral:hover {
+  transform: translateY(-5px) scale(1.02);
+  box-shadow: 0 10px 20px rgba(0,0,0,0.15);
+}
+
+.noticia-lateral:last-child {
+  margin-bottom: 0;
+}
+
+/* Scroll bonito */
+.noticias-laterales::-webkit-scrollbar {
+  width: 8px;
+}
+.noticias-laterales::-webkit-scrollbar-thumb {
+  background: #bbb;
+  border-radius: 4px;
+}
+.noticias-laterales::-webkit-scrollbar-track {
+  background: #f0f0f0;
+}
+
+/* Bloque superior de noticia: título + imagen */
+.noticia-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 15px;
+}
+
+.noticia-top h2,
+.noticia-top h3 {
+  flex: 1;
+  margin: 0;
+  font-weight: 600;
+  color: #1a1a1a;
+}
+
+.noticia-top img {
+  width: 165px;
+  height: 230px;
+  object-fit: cover;
+  border-radius: 6px;
+}
+
+/* Flecha visible en la esquina superior derecha */
+.flecha {
+  position: absolute;   /* ahora se ancla al recuadro */
+  top: 10px;            /* separado un poco del borde superior */
+  right: 10px;          /* separado un poco del borde derecho */
+  width: 35px;
+  height: 35px;
+  border: 2px solid #444;
+  border-radius: 50%;
+  background-color: #fff;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: transform 0.3s, border-color 0.3s, background-color 0.3s;
+  z-index: 10;
+}
+
+
+.flecha::after {
+  content: '';
+  width: 10px;
+  height: 10px;
+  border-left: 2px solid #444;
+  border-bottom: 2px solid #444;
+  transform: rotate(-45deg);
+}
+
+.flecha:hover {
+  transform: scale(1.2) rotate(-45deg);
+  border-color: #000;
+  background-color: #eee;
+}
+
+.flecha.rotada {
+  transform: rotate(180deg) scale(1.2);
+  border-color: #000;
+}
+
+
+  
+
+  .descripcion-larga { display: none; margin-top: 10px; color: #333; line-height: 1.6; }
+  .descripcion-corta { margin: 0 0 10px 0; color: #444; }
+
+  .modal-overlay {
+  position: fixed; 
+  top: 0; 
+  left: 0;
+  width: 100%; 
+  height: 100%;
+  background: rgba(0,0,0,0.5); /* ligeramente más oscuro para resaltar */
+  backdrop-filter: blur(6px); /* un poco más de blur */
+  display: none; 
+  justify-content: center; 
+  align-items: center; 
+  z-index: 2000;
+  transition: opacity 0.3s ease;
+}
+
+.modal-content {
+  background: #fff; 
+  border-radius: 20px; /* más redondeado */
+  padding: 30px; /* más espacio */
+  max-width: 600px; 
+  width: 50%; 
+  max-height: 85vh; 
+  overflow-y: auto;
+  box-shadow: 0 15px 40px rgba(0,0,0,0.2); /* sombra más suave y grande */
+  position: relative;
+  animation: fadeScaleIn 0.35s ease forwards;
+}
+
+@keyframes fadeScaleIn {
+  from { transform: scale(0.85); opacity: 0; }
+  to { transform: scale(1); opacity: 1; }
+}
+
+.modal-close {
+  position: absolute; 
+  top: 12px; 
+  right: 15px;
+  font-size: 24px; 
+  cursor: pointer; 
+  font-weight: bold; 
+  color: #111;
+  transition: color 0.2s;
+}
+
+.modal-close:hover {
+  color: #555;
+}
+
+#modal-title {
+  margin-bottom: 15px; 
+  font-size: 22px; 
+  font-weight: 700; 
+  color: #222;
+}
+
+#modal-larga {
+  line-height: 1.7; 
+  color: #333; 
+  font-size: 16px;
+}
+
+  #btnInicio {
+  position: fixed;
+  bottom: 20px;
+  right: 20px;
+  background-color: #95daff;
+  color: rgb(0, 0, 0);
+  padding: 12px 18px;
+  border-radius: 8px;
+  font-size: 14px;
+  cursor: pointer;
+  z-index: 1000;
+  text-decoration: none;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+#btnInicio:hover {
+  background-color: #95daff;
+}
+
+
+/* Adaptación a móviles */
+@media (max-width: 768px) {
+  h1 {
+    font-size: 32px;  /* título más pequeño */
+    text-align: center;
+  }
+
+  hr.title-line {
+    top: 60px; /* baja la línea para ajustarse al nuevo tamaño */
+  }
+
+  .noticias-container {
+    flex-direction: column; /* en lugar de lado a lado, se apilan */
+    gap: 20px;
+  }
+
+  .noticia-principal,
+  .noticia-lateral {
+    flex: none;
+    width: 100%;  /* que ocupen todo el ancho */
+    margin: 0 auto;
+  }
+
+  .noticia-top {
+    flex-direction: column; /* título arriba, imagen abajo */
+    align-items: flex-start;
+  }
+
+  .noticia-top img {
+    width: 100%;
+    height: auto;  /* que no se deforme en pantallas pequeñas */
+  }
+
+  .noticias-laterales {
+    max-height: unset; /* quitar límite de altura en móvil */
+    border-left: none;
+    padding-right: 0;
+  }
+
+  .modal-content {
+    width: 90%;   /* ventana modal más ancha en móviles */
+    max-width: none;
+  }
+
+  #btnInicio {
+    position: fixed;
+    bottom: 20px;
+    right: 20px;
+    background-color: #95daff;
+    color: rgb(0, 0, 0);
+    padding: 12px 18px;
+    border-radius: 8px;
+    font-size: 14px;
+    cursor: pointer;
+    z-index: 1000;
+    text-decoration: none; /* evita subrayado en enlaces */
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+}
+
+</style>
+
+
+
+
+</head>
+<body>
+
+  <h1>Política</h1>
+  <hr class="title-line">
+
+  <div class="noticias-container">
+  
+  
+  
+    <div class="noticia noticia-principal">
+ 
+ 
+     <!-- Bloque superior: título + imagen -->
+       <div class="noticia-top">
+       <h2><b> Els joves del marroc convoca protestes exigint millores</b></h2>
+       <img src="https://imagenes.elpais.com/resizer/v2/56GFKD6Q6JMS5HWVU34DIYEYRQ.jpg?auth=19ec6fd6cfce311ff1c2211335b79825308797132cde2414a2ada3374ffe9e7a&width=414" alt="Crecimiento económico">
+      </div>
+    
+      <!-- Header con la flecha -->
+       <div class="noticia-header" onclick="abrirModal(this)">
+       <span class="flecha"></span>
+      </div>
+
+      <!-- Descripción corta -->
+       <p class="descripcion-corta">
+      Moviment juvenil “GenZ 212” convoca protestes a diverses ciutats del Marroc exigint millores en els serveis educatius i sanitaris, després de dècades de retards i desatencions</p>     
+     
+     
+     <!-- Descripción larga (oculta hasta abrir modal) -->
+      <div class="descripcion-larga">
+       <p>Les protestes es van encendre després que joves denunciaran que moltes escoles pateixen manca de recursos i instal·lacions adequades, i que els hospitals funcionen amb insuficiència de personal i equipament. </p> 
+       <p>En ciutats com Rabat, Casablanca, Agadir i Tanger, manifestants van sortir al carrer amb pancartes que reclamaven “drets per als joves” i crits contra la desinversió en salut i educació.</p> 
+       <p>El moviment ha estat organitzat de manera descentralitzada, utilitzant les xarxes socials (TikTok, Instagram, Discord) per coordinar-se, un factor clau en la mobilització. Els joves s’han desplaçat malgrat les restriccions i la presència policial, generant confrontacions en algunes zones.</p> 
+       <p>Ho veuen com una qüestió de justícia social: molts d’ells consideren que els diners es gasten en infraestructures grandiloqüents (estadios, preparatius per a grans esdeveniments) quan són qüestions bàsiques com escoles i hospitals els que estan abandonats. Aquesta discrepància s’ha convertit en un detonant de la protesta.</p> 
+       <p>El govern ha respost parcialment amb promeses d’inversions i reformes, però els manifestants demanen calendari clar i responsabilitats concretes. El moviment ha pres força entre la joventut que viu a barris amb menys serveis, perquè diuen que aquestes carències afecten directament la qualitat de vida i les oportunitats futures.</p> 
+       <p>Moltes d'aquestes situacions es viuen diariament en molts països de l'Àfrica degut a l'empobriment cada vegada superior de les poblacions i a l'augment de guerres.</p>
+       <p><i>Font: notícia redactada per Laia Caballé mitjançant altres notícies publicades.</i></p>
+      </div>
+
+
+
+    </div>
+
+
+    <!-- NOTICIA 2 -->
+    <div class="noticia noticia-lateral">
+     <!-- Bloque superior: título + imagen -->
+     <div class="noticia-top" id="estrategies">
+        <h3><b> A Espanya, augmenta l’ús de TikTok i les estratègies polítiques per connectar amb els joves</b></h3>
+        <img src=https://www.juancmejia.com/wp-content/uploads/2012/06/Comunicaci%C3%B3n-pol%C3%ADtica-2.0-Marketing-pol%C3%ADtico-online.jpg>
+     </div>   
+    
+     <!-- Header con la flecha -->
+       <div class="noticia-header" onclick="abrirModal(this)">
+       <span class="flecha"></span>
+      </div>
+     
+    
+     <!-- Descripción corta -->
+        <p class="descripcion-corta">
+          Pedro Sánchez i Alberto Núñez Feijóo han començat a usar TikTok com a eina per arribar al públic jove; Vox segueix creixent entre els joves, sobretot entre els home</p>     
+     
+     
+     <!-- Descripción larga -->
+      
+     <div class="descripcion-larga">
+       <p>Els principals líders polítics espanyols s’estan adaptant als canals digitals: Sánchez i Feijóo han creat perfils a TikTok per intentar connectar amb la generació jove, tot i que eviten formats massa virals com rialles o coreografies, optant per vídeos més institucionals, explicatius i “casa / passeig”</p>
+       <p>Les estratègies busquen no només modernitzar la imatge, sinó aconseguir un vincle amb temes que preocupen els joves: canvi climàtic, ocupació, formació i dret a l’habitatge. Alguns experts en comunicació política consideren que l’ús d’aquestes plataformes és ja imprescindible i no només una moda.</p>
+       <p>Mentrestant, les enquestes assenyalen que Vox és el partit que més creix entre els joves homes, una dada que els partits d’esquerra i de centre veuen amb preocupació. Aquesta tendència es relaciona amb una sensació d’absència d’opcions que parlin directament de les seves necessitats, i amb la popularitat de missatges que apunten a seguretat, immigració i identitat.</p>
+       <p>Altres joves prefereixen opcions més moderades o educatives, i hi ha debats interns sobre fins a quin punt la política ha de ser visible en aquestes xarxes i com evitar polaritzar. La desinformació, els discursos simplificats i la rapidesa de consum en format vídeo també estan generant debats sobre la qualitat del diàleg polític per als joves.</p>
+       <p><i>Font: notícia redactada per Laia Caballé mitjançant altres notícies publicades.</i></p>
+      </div>
+
+
+
+    </div>
+
+    <!-- NOTICIA 3 -->
+    <div class="noticia noticia-lateral">
+     <!-- Bloque superior: título + imagen -->
+     <div class="noticia-top">
+        <h3><b>El Parlament guarda un minut de silenci pel genocidi a Gaza i Vox i Aliança Catalana s'absenten del ple</b></h3>
+        <img src=https://www.lafede.cat/wp-content/uploads/2024/10/parlament-web-1.jpg >
+     </div>
+
+      <!-- Header con la flecha -->
+       <div class="noticia-header" onclick="abrirModal(this)">
+       <span class="flecha"></span>
+      </div>
+
+      <!-- Descripción corta -->
+       <p class="descripcion-corta">
+      El ple del Parlament ha guardat un minut de silenci en memòria de les víctimes de Gaza, així com en condemna al “genocidi” perpetrat a la Franja abans d'iniciar la sessió. La petició ha estat aprovada a la Junta de Portaveus amb els vots del PSC, ERC, Comuns i CUP -els grups impulsors- i el de Junts. PPC, Vox i Aliança Catalana hi han votat en contra.</p>     
+     
+      <!-- Descripción larga -->
+      <div class="descripcion-larga">
+       <p>El text expressa el rebuig als "atacs perpetrats contra la població civil, així com qualsevol acció que vulneri la Convenció de Ginebra i el dret internacional humanitari". Durant el minut de silenci, Vox i Aliança s'han absentat del ple pel seu rebuig al text, mentre que el PPC, tot i estar en contra de la "terminologia" i l'"esperit" del redactat i haver votat en contra, va decidir quedar-se i va fer el gest per "respecte elemental" a les víctimes a Gaza, segons ha explicat el president de Fernández silenci.</p>
+       <p>Després d'això, la presidenta d'Aliança, Sílvia Orriols, ha justificat la negativa a donar suport a aquesta proposta i ha avisat que el seu partit no participaria d'aquest gest. Orriols ha acusat els partits que han donat suport al text de "comprar el discurs de Hamàs", ja que "en cap cas", ha dit, es tracta d'un "genocidi", com diu el text. Per això, ha criticat que la "islamoesquerra" es dediqui "a fer aquest tipus de declaracions".</p>
+       <p>La seva intervenció ha donat peu a una cruïlla de retrets al ple, en què han participat tots els grups parlamentaris, excepte Vox. Junts, juntament amb el PPC, ha criticat que els partits signants del text no hagin denunciat també els "atacs terroristes" de Hamàs el 7 d'octubre del 2023. De fet, la portaveu postconvergent, Mónica Sales, durant el minut de silenci ha sostingut un cartell que demanava l'"alliberament dels ostatges" que encara reté.</p>
+       <p>Després d'aquestes crítiques, el president del grup parlamentari del PSC, Ferran Pedret, ha recordat que l'hemicicle ja ha condemnat "altres vegades" els fets del 7 d'octubre, però que aquesta vegada el que es demana és fer-ho pel "càstig col·lectiu" contra el poble palestí. "Em sembla increïble la manca d'empatia d'alguns grups parlamentaris", ha lamentat el diputat. Tot seguit, Dani Cornellà, de la CUP, ha atribuït a l'"extrema dreta sionista" que no sigui capaç de condemnar la mort de milers de civils.</p>
+       <p>Tant republicans com cupers han exhibit una bandera de palestina en acabar el minut de silenci, mentre els diputats de Vox i Aliança tornaven als escons.</p>
+       <p><i>Font: notícia extreta de <a href="https://www.elperiodico.com/es/politica/20250930/parlament-minuto-silencio-condenar-genocidio-gaza-solidaridad-victimas-122111425" target="_blank">El Periódico</a>.</p></i></p>
+      </div>
+
+
+    </div>
+
+    <!-- NOTICIA 4 -->
+    <div class="noticia noticia-lateral">
+     <!-- Bloque superior: título + imagen -->
+     <div class="noticia-top">
+        <h3><b>Madagascar dissol el govern després de protestes juvenils per talls d’electricitat i aigua</b></h3>
+        <img src="https://telemax.com.mx/wp-content/uploads/2025/09/Proyecto-nuevo-2025-09-30T121128.616.jpg" alt="Turismo récord">
+      </div>
+
+     <!-- Header con la flecha -->
+       <div class="noticia-header" onclick="abrirModal(this)">
+       <span class="flecha"></span>
+      </div>
+
+      <!-- Descripción corta -->
+      <p class="descripcion-corta">
+       El president anuncia dissolució del govern després de protestes liderades per joves que exigien serveis bàsics</p>     
+     
+     <div class="descripcion-larga">
+       <p>Les manifestacions joves a la capital i altres ciutats van començar per les interrupcions constants del subministrament d’aigua i electricitat, problemes persistents que afecten greument la vida diària i l’educació. Molts estudiants i joves d’àrees amb menys recursos diuen que els talls els impedeixen estudiar, treballar o simplement tenir una vida digna.</p>
+       <p>Les protestes van escalar quan la resposta institucional es va percebre com a lenta o insuficient. Els joves es van manifestar exigint mesures urgents, responsabilitat política i inversion en infraestructures. També es van documentar càrregues policials, detencions i tensions amb la població civil.</p>
+       <p>El president Rajoelina va anunciar la dissolució del govern i va prometre reformes, però molts manifestants diuen que això no basta sense canvis estructurals duradors en l’accés als serveis bàsics i la transparència.</p>
+       <p>Aquesta situació reflecteix una tendència global de joves que ja no toleren la precarietat de serveis, la desigualtat i la manca de veu política. Les xarxes socials han tingut un paper crucial en mobilitzar i visibilitzar les demandes. Alguns analistes veuen Madagascar com un exemple de com el malestar social pot esdevenir polític quan es troba amb barreres persistents en serveis essencials.</p>
+       <p><i>Font: notícia redactada per Laia Caballé mitjançant altres notícies publicades.</i></p>
+      </div>
+
+
+    </div>
+
+    <!-- NOTICIA 5 -->
+    <div class="noticia noticia-lateral">
+      <!-- Bloque superior: título + imagen -->
+      <div class="noticia-top">
+        <h3><b>Protestes joves al Perú contra reforma de pensions i corrupció</b></h3>
+        <img src="https://img2.rtve.es/i/?w=1600&i=1674590023784.jpg" alt="Startups">
+      </div>
+     
+      <!-- Header con la flecha -->
+       <div class="noticia-header" onclick="abrirModal(this)">
+       <span class="flecha"></span>
+      </div>
+
+
+      <!-- Descripción corta -->
+      <p class="descripcion-corta">
+       Generació Z a Lima i altres ciutats protesta per reformes de pensions i escàndols de corrupció, exigint justícia i transparència.  </p>    
+     
+     <div class="descripcion-larga">
+       <p>Les protestes es van desencadenar quan el govern va proposar una reforma de pensions que obligaria tots els adults majors de 18 anys a inscriure’s en un proveïdor de pensions. Aquesta mesura, segons els manifestants, suposava una falta de respecte a la situació econòmica real de molts joves i una imposició sense alternatives clarament justes.</p>
+       <p>A més de les pensions, la corrupció, la inestabilitat econòmica i la manca de respostes políticament eficaces davant demandes de joves han actuat com a combustible per a la protesta. Les xifres de desocupació juvenil al Perú fan que molts joves es vegin especialment vulnerables a qualsevol canvi legislatiu que no consideri la seva realitat.</p>
+       <p>reballadors, estudiants i moviments socials s’han unit per demanar que les reformes siguin consultades amb la població jove i que s’impliqui transparència en el parlament i en l’assignació de recursos públics. També demanen responsabilitat pels casos de violència policial i abusos durant manifestacions anteriors.</p>
+       <p>Aquesta situació mostra una connexió global: joves que utilitzen xarxes socials per organitzar-se, denunciar casos de corrupció i exigir rendició de comptes, inspirats per altres protestes similars a l’Àfrica, Àsia i Llatinoamèrica.</p>
+       <p>A més de generar ocupació, les startups tecnològiques contribueixen a la competitivitat del país. Les solucions innovadores permeten a les empreses tradicionals adaptar-se als nous hàbits dels consumidors, reduir costos i millorar processos. Això fa que Espanya esdevingui més atractiva per a inversors i col·laboracions internacionals.</p>
+       <p><i>Font: notícia redactada per Laia Caballé mitjançant altres notícies publicades.</i></p>
+      </div>
+
+
+
+ </div>
+
+    <!-- NOTICIA 6 -->
+    <div class="noticia noticia-lateral">
+     <!-- Bloque superior: título + imagen -->
+     <div class="noticia-top">
+        <h3><b>Pedro Sánchez recolza la proposta de pau per a Gaza anunciada per Trump i demana posar “punt final” a tant patiment</b></h3>
+        <img src="https://img2.rtve.es/v/16254869?w=1600&preview=01726746211506.jpg" alt="Formació digital">
+      </div>
+      
+     <!-- Header con la flecha -->
+       <div class="noticia-header" onclick="abrirModal(this)">
+       <span class="flecha"></span>
+      </div>
+
+
+     <!-- Descripción corta -->
+     <p class="descripcion-corta">
+       El president del Govern insta que es permeti l'accés l'ajuda humanitària a la Franja i cessi la violència </p>     
+
+     <div class="descripcion-larga">
+       <p>El president del Govern, Pedro Sánchez, ha donat suport a la proposta de pau anunciada aquest dilluns pel president dels EUA, Donald Trump, per posar fi a la guerra a Gaza. En un missatge publicat al seu compte de X, Sánchez ha expressat: “Espanya dóna la benvinguda a la proposta de pau per a Gaza impulsada pels EUA Cal posar punt final a tant de patiment”. El pla de 20 punts anunciat per Donald Trump preveu la creació d'un Govern de transició per a la Franja, presidit pel mateix Trump amb l'assessoria de l'exprimer ministre britànic Tony Blair, la desmilitarització de l'enclavament i la possibilitat de negociar en el futur un Estat palestí</p>
+       <p>"És l'hora que cessi la violència, es produeixi l'immediat alliberament de tots els ostatges i es doni accés a l'ajuda humanitària per a la població civil", continua el missatge del president Sánchez, que afegeix que la "solució de dos Estats, Israel i Palestina, convivint un al costat de l'altre en pau i seguretat, és l'única possible".</p>    
+       <p>Pedro Sánchez va ser un dels primers líders europeus a reconèixer Palestina com a Estat. Va ser al maig de 2024 i de forma coordinada amb Irlanda i Noruega. Aleshores, el cap de l'Executiu va anunciar que "Espanya no reconeixerà, tret que es pacti entre les parts, cap altra frontera que no sigui la del 1967", quan Israel va començar a ocupar espais del territori palestí. Gairebé un any després, el president del Govern va aplaudir que altres països com França, Regne Unit, Austràlia o Canadà se sumaran.</p>
+       <p>El Ministeri d'Afers Estrangers ha expressat en un comunicat que Espanya “saluta” la proposta de pla de pau nord-americà i ha fet una crida a les parts a “comprometre's amb la finalitat de la violència”. "Espanya crida a fer tots els esforços negociadors per posar fi a la guerra i reitera la seva exigència d'un alto el foc permanent, l'alliberament de tots els ostatges i permetre l'entrada massiva d'ajuda humanitària per aturar un patiment que ja ha durat massa", diu el text difós per Exteriors.</p>
+       <p>Altres dirigents, com el president francès, Emmanuel Macron, també han aplaudit “el compromís” de Trump per acabar amb la guerra a Gaza. "Vull que Israel es comprometi fermament amb aquesta base. Hamàs no té cap altra opció que alliberar tots els ostatges immediatament i seguir aquest pla", va manifestar Macron, en el seu perfil a X. Keir Starmer, primer ministre del Regne Unit, també ha manifestat en un comunicat el seu suport a la proposta: "Donem suport fermament als seus esforços per posar fi a posar fi humanitària urgent al poble de Gaza”, ha apuntat.</p>
+        <p><i>Font: notícia extreta de <a href="https://elpais.com/espana/2025-09-30/pedro-sanchez-respalda-la-propuesta-de-paz-para-gaza-anunciada-por-trump-y-pide-poner-punto-final-a-tanto-sufrimiento.html " target="_blank">El País</a>.</p></i></p>
+      </div>
+
+    </div>
+  <!-- Modal overlay -->
+  <div class="modal-overlay" id="modalOverlay">
+    <div class="modal-content">
+      <span class="modal-close" onclick="cerrarModal()">&times;</span>
+      <h2 id="modal-title"></h2>
+      <div id="modal-img"></div>
+      <p id="modal-corta"></p>
+      <div id="modal-larga"></div>
+    </div>
+  </div>
+
+  <!-- Botón volver inicio -->
+  <a id="btnInicio" href="index.html">Inici</a>
+
+  <script>
+   function abrirModal(element) {
+  const noticia = element.parentElement;
+  const titulo = noticia.querySelector("h2, h3")?.innerText || "";
+  const corta = noticia.querySelector(".descripcion-corta")?.innerText || "";
+  const larga = noticia.querySelector(".descripcion-larga")?.innerHTML || "";
+
+  const overlay = document.getElementById("modalOverlay");
+  overlay.querySelector("#modal-title").innerText = titulo;
+  overlay.querySelector("#modal-img").innerHTML = ""; // aquí eliminamos la imagen
+  overlay.querySelector("#modal-corta").innerText = corta;
+  overlay.querySelector("#modal-larga").innerHTML = larga;
+
+  overlay.style.display = "flex";
+}
+
+    function cerrarModal() {
+      document.getElementById("modalOverlay").style.display = "none";
+    }
+  </script>
+
+</body>
+</html>
+
+</body>
+</html>
+
+
+
+
+
+
+
+
+
