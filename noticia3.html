@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Notícia 3</title>
+  <style>
+    body {
+      margin: 0;
+      padding: 0;
+      font-family: 'Montserrat', sans-serif;
+      background-color: #DDE8EB; /* Fondo suave */
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      min-height: 100vh;
+    }
+
+    .contenedor-noticia {
+      background-color: #fff;
+      padding: 30px 40px;
+      max-width: 800px;
+      width: 90%;
+      border-radius: 12px;
+      box-shadow: 0 8px 20px rgba(0,0,0,0.15);
+      overflow-y: auto;
+      max-height: 90vh; /* para que no se salga de la pantalla */
+    }
+
+    h1 {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 2em;
+      font-weight: 500;
+      margin-bottom: 20px;
+      text-align: center;
+      color: #222;
+    }
+
+    p {
+      line-height: 1.6;
+      margin-bottom: 15px;
+      color: #333;
+      font-size: 1em;
+    }
+
+    /* Imagen alineada a la izquierda */
+    .imagen-noticia {
+      float: left;
+      width: 250px; /* Ajusta el tamaño según necesites */
+      height: auto;
+      margin: 0 20px 20px 0; /* margen derecha y abajo */
+      border-radius: 12px;
+      box-shadow: 0 4px 10px rgba(0,0,0,0.1);
+    }
+
+    /* Opcional: scrollbar más discreta */
+    .contenedor-noticia::-webkit-scrollbar {
+      width: 8px;
+    }
+    .contenedor-noticia::-webkit-scrollbar-thumb {
+      background-color: rgba(0,0,0,0.2);
+      border-radius: 4px;
+    }
+    main {
+  display: grid;
+  grid-template-columns: 2fr 1fr; /* contenido + sidebar */
+  gap: 20px;
+}
+
+/* Adaptación a móviles */
+@media (max-width: 768px) {
+  h1 {
+    font-size: 32px;  /* título más pequeño */
+    text-align: center;
+  }
+
+  hr.title-line {
+    top: 60px; /* baja la línea para ajustarse al nuevo tamaño */
+  }
+
+  .noticias-container {
+    flex-direction: column; /* en lugar de lado a lado, se apilan */
+    gap: 20px;
+  }
+
+  .noticia-principal,
+  .noticia-lateral {
+    flex: none;
+    width: 100%;  /* que ocupen todo el ancho */
+    margin: 0 auto;
+  }
+
+  .noticia-top {
+    flex-direction: column; /* título arriba, imagen abajo */
+    align-items: flex-start;
+  }
+
+  .noticia-top img {
+    width: 100%;
+    height: auto;  /* que no se deforme en pantallas pequeñas */
+  }
+
+  .noticias-laterales {
+    max-height: unset; /* quitar límite de altura en móvil */
+    border-left: none;
+    padding-right: 0;
+  }
+
+  .modal-content {
+    width: 90%;   /* ventana modal más ancha en móviles */
+    max-width: none;
+  }
+
+  #btnInicio {
+    bottom: 10px;
+    right: 10px;
+    padding: 10px 14px;
+    font-size: 12px;
+  }
+}
+
+  </style>
+</head>
+<body>
+
+  <div class="contenedor-noticia">
+    <h1>Concerts de la Mercè 2025: ruta amb horaris, escenaris i artistes destacats</h1>
+
+    <!-- Imagen alineada a la izquierda -->
+    <img src="https://media.traveler.es/photos/68c6fa8ab4d908766e3c7f37/3:2/w_1920,h_1280,c_limit/correfoc.jpg" 
+         alt="La Mercè 2025" class="imagen-noticia">
+  <p>Durant les festes de la Mercè 2025, Barcelona es convertirà en un gran escenari musical amb concerts distribuïts al llarg de diversos dies, en múltiples ubicacions de la ciutat. L’organització ha detallat el programa dia a dia, amb horaris per adaptar-se a públics diversos: des de les actuacions més matinadores fins a les nits més fosques, quan els escenaris brillen. Aquesta estructura facilita que la gent pugui planificar la seva experiència segons preferències: si vols música urbana, pop, rock o algun so alternatiu, hi haurà opcions cada dia i en diferents punts de la ciutat.</p>
+  <p>Els escenaris són diversos i ben repartits: places, teatres de barri, espais emblemàtics i punts centrals de cultura. L’objectiu és que la música arribi a tots els racons de Barcelona, no només al centre. Això implica que fins i tot en barris més llunyans hi haurà concerts accessibles per a qui no vulgui desplaçar-se massa. Aquesta distribució no només democratitza l’oferta musical, sinó que afavoreix que gent de diferents districtes pugui viure la Mercè amb proximitat sense haver de fer trajectes llargs.</p>
+  <p>En el cartell hi ha noms destacats que ja generen expectació: artistes consolidats i promeses emergents que estan creixent a les xarxes. Aquests grans noms atrauran públic massiu, però també es deixa espai per a grups locals, per a artistes catalans que volen fer-se veure i connectar amb el públic jove. Combinar grans espectacles amb descobertes musicals és una aposta per mantenir fresca l’oferta i generar emoció a cadascuna de les nits de les festes.</p>
+  <p>A més de les hores de concert i els noms, és crucial prestar atenció als moments de canvi de escena: hi haurà activitats prèvies, DJ sets, propostes musicals en espais menys concorreguts i micro-escenaris que permetran que, entre actuacions principals, l’ambient musical no pari. D’aquesta manera, la ciutat no tindrà moments morts: es crearà continuïtat cultural durant tota la festa, amb músiques ambientals, introduccions acústiques o sessions de fusió sonora que complementaran les actuacions grans.</p>
+  <p><i>Notícia inspirada en <a href="https://www.3cat.cat/3catinfo/els-concerts-de-la-merce-2025-dia-a-dia-horaris-escenaris-i-artistes-destacats/noticia/3364393/" target="_blank">3CAT info</a>, redactada per Laia Caballé</i></p>
+
+<!-- Botón volver inicio -->
+  <a id="btnInicio" href="index.html">Inici</a>
+
+</body>
+</html>

@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Notícia 4</title>
+  <style>
+    body {
+      margin: 0;
+      padding: 0;
+      font-family: 'Montserrat', sans-serif;
+      background-color: #DDE8EB; /* Fondo suave */
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      min-height: 100vh;
+    }
+
+    .contenedor-noticia {
+      background-color: #fff;
+      padding: 30px 40px;
+      max-width: 800px;
+      width: 90%;
+      border-radius: 12px;
+      box-shadow: 0 8px 20px rgba(0,0,0,0.15);
+      overflow-y: auto;
+      max-height: 90vh; /* para que no se salga de la pantalla */
+    }
+
+    h1 {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 2em;
+      font-weight: 500;
+      margin-bottom: 20px;
+      text-align: center;
+      color: #222;
+    }
+
+    p {
+      line-height: 1.6;
+      margin-bottom: 15px;
+      color: #333;
+      font-size: 1em;
+    }
+
+    /* Imagen alineada a la izquierda */
+    .imagen-noticia {
+      float: left;
+      width: 250px; /* Ajusta el tamaño según necesites */
+      height: auto;
+      margin: 0 20px 20px 0; /* margen derecha y abajo */
+      border-radius: 12px;
+      box-shadow: 0 4px 10px rgba(0,0,0,0.1);
+    }
+
+    /* Opcional: scrollbar más discreta */
+    .contenedor-noticia::-webkit-scrollbar {
+      width: 8px;
+    }
+    .contenedor-noticia::-webkit-scrollbar-thumb {
+      background-color: rgba(0,0,0,0.2);
+      border-radius: 4px;
+    }
+/* Adaptación a móviles */
+@media (max-width: 768px) {
+  h1 {
+    font-size: 32px;  /* título más pequeño */
+    text-align: center;
+  }
+
+  hr.title-line {
+    top: 60px; /* baja la línea para ajustarse al nuevo tamaño */
+  }
+
+  .noticias-container {
+    flex-direction: column; /* en lugar de lado a lado, se apilan */
+    gap: 20px;
+  }
+
+  .noticia-principal,
+  .noticia-lateral {
+    flex: none;
+    width: 100%;  /* que ocupen todo el ancho */
+    margin: 0 auto;
+  }
+
+  .noticia-top {
+    flex-direction: column; /* título arriba, imagen abajo */
+    align-items: flex-start;
+  }
+
+  .noticia-top img {
+    width: 100%;
+    height: auto;  /* que no se deforme en pantallas pequeñas */
+  }
+
+  .noticias-laterales {
+    max-height: unset; /* quitar límite de altura en móvil */
+    border-left: none;
+    padding-right: 0;
+  }
+
+  .modal-content {
+    width: 90%;   /* ventana modal más ancha en móviles */
+    max-width: none;
+  }
+
+  #btnInicio {
+    bottom: 10px;
+    right: 10px;
+    padding: 10px 14px;
+    font-size: 12px;
+  }
+}
+
+  </style>
+</head>
+<body>
+
+  <div class="contenedor-noticia">
+    <h1>Què es pot menjar i on durant la Mercè 2025: vins, ‘platillos’, festival gastronòmic i les postres oficials</h1>
+
+    <!-- Imagen alineada a la izquierda -->
+    <img src="https://static1.ara.cat/clip/60512a14-5faa-45d5-b976-4b0df439c996_facebook-aspect-ratio_default_0.jpg" 
+         alt="La Mercè 2025" class="imagen-noticia">
+ 
+  <p>Durant les festes de la Mercè 2025, Barcelona no només es vestirà de música i cultura, sinó també de sabors diversos. La proposta gastronòmica s’ha estructurat en tres grans blocs: el beure, la teca i les postres. Pel que fa al beure, el dia 24 de setembre al Palau Robert s’hi celebrarà una Fira del Vi Català on estaran representades les dotze denominacions d’origen vinícola de Catalunya. En horari ininterromput de 11:00 a 20:00 h, els assistents podran tastar vins i accedir a dotze tapes pensades específicament per combinar amb aquests vins. Hi haurà activitats paral·leles com tastos guiats i altres sorpreses relacionades amb el món del vi, i amb l’entrada anticipada (8 €) s’ofereix una copa de vi i una tapa, evitant cues i facilitant l’accés.</p>
+  <p>En el capítol de la teca, el festival Terra i Gust serà el plat fort gastronòmic de la Mercè. Del 26 al 28 de setembre al Parc de la Ciutadella, hi haurà catorze restaurants de proximitat, cadascun oferint dues propostes amb sabors locals, ingredients de qualitat i cuina de barri o de tendència. Entre els restaurants que participen hi ha noms com Agreste Mar, Casa Xica, El Filete Ruso, Espai Puntal i altres, que sumen varietat i talent local. A més, el festival acollirà showcookings, tallers, jocs per a diferents edats, xerrades relacionades amb l’alimentació i sessions de tast; serà una oportunitat perquè tothom —famílies, joves, amants de la gastronomia— pugui descobrir sabers i conversar sobre alimentació, cuina local i sostenibilitat.</p>
+  <p>A Terra i Gust, no només es menjarà platets: també hi haurà oferta de begudes —cerveses artesanes, kombutxes i vins naturals— i gelats de marques com Delacrem. Els vins seran de projectes locals i naturals com L’Olivera, Rabassaires, Terra Buxena, entre altres. L’elecció d’aquests productes busca donar suport al petit productor i fomentar consums més conscients. A més, els organitzadors han volgut incloure un restaurant convidat de Manchester, en reconeixement a la ciutat convidada de la Mercè, creant una connexió internacional i aportant novetats al paladar local.</p>
+  <p>Finalment, les postres de la Mercè s’han consolidat com a tradició. Tal com explica la notícia de l’ARA, aquestes postres van néixer de manera improvisada el 2021, entre un sopar d’idees, i es van convertir en el “postre oficial” de la festa. Es tracta d’un pastís amb base d’ametlles i figues que ja es pot trobar en desenes de pastisseries de Barcelona durant les festes. El Gremi de Pastisseria de Barcelona ha adoptat aquesta recepta i l’ha difós per tal que formi part del repertori dolç de la Mercè. És un gest de cultura local que uneix barris, mestres pastissers i públic — gaudir de la festa també amb dolços que portin l’essència de Barcelona.</p>
+  <p>En resum, a la Mercè 2025 menjar i beure no seran només necessitats, sinó protagonistes d’una experiència cultural plena. Des de tastos de vi al Palau Robert, passant per platillos i menús locals a Terra i Gust, fins al pastís oficial de la festa, la gastronomia està pensada per sumar, unir i fer que el recorregut festiu sigui també un viatge de sabors. Si t’agrada menjar bé mentre gaudeixes de concerts, art de carrer i cultura, aquesta edició de la Mercè tindrà opcions que no voldràs deixar passar.</p>
+  <p><i>Notícia inspirada en <a href="https://mengem.ara.cat/mengem/pot-menjar-durant-festes-merce-2025-barcelona_1_5497025.html" target="_blank">diari ARA</a>, redactada per Laia Caballé</i></p>
+
+<!-- Botón volver inicio -->
+  <a id="btnInicio" href="index.html">Inici</a>
+
+</body>
+</html>
