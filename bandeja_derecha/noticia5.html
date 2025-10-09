@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Notícia 5</title>
+  <style>
+    body {
+      margin: 0;
+      padding: 0;
+      font-family: 'Montserrat', sans-serif;
+      background-color: #DDE8EB; /* Fondo suave */
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      min-height: 100vh;
+    }
+
+    .contenedor-noticia {
+      background-color: #fff;
+      padding: 30px 40px;
+      max-width: 800px;
+      width: 90%;
+      border-radius: 12px;
+      box-shadow: 0 8px 20px rgba(0,0,0,0.15);
+      overflow-y: auto;
+      max-height: 90vh; /* para que no se salga de la pantalla */
+    }
+
+    h1 {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 2em;
+      font-weight: 500;
+      margin-bottom: 20px;
+      text-align: center;
+      color: #222;
+    }
+
+    p {
+      line-height: 1.6;
+      margin-bottom: 15px;
+      color: #333;
+      font-size: 1em;
+    }
+
+    /* Imagen alineada a la izquierda */
+    .imagen-noticia {
+      float: left;
+      width: 250px; /* Ajusta el tamaño según necesites */
+      height: auto;
+      margin: 0 20px 20px 0; /* margen derecha y abajo */
+      border-radius: 12px;
+      box-shadow: 0 4px 10px rgba(0,0,0,0.1);
+    }
+
+    /* Opcional: scrollbar más discreta */
+    .contenedor-noticia::-webkit-scrollbar {
+      width: 8px;
+    }
+    .contenedor-noticia::-webkit-scrollbar-thumb {
+      background-color: rgba(0,0,0,0.2);
+      border-radius: 4px;
+    }
+    main {
+  display: grid;
+  grid-template-columns: 2fr 1fr; /* contenido + sidebar */
+  gap: 20px;
+}
+/* Adaptación a móviles */
+@media (max-width: 768px) {
+  h1 {
+    font-size: 32px;  /* título más pequeño */
+    text-align: center;
+  }
+
+  hr.title-line {
+    top: 60px; /* baja la línea para ajustarse al nuevo tamaño */
+  }
+
+  .noticias-container {
+    flex-direction: column; /* en lugar de lado a lado, se apilan */
+    gap: 20px;
+  }
+
+  .noticia-principal,
+  .noticia-lateral {
+    flex: none;
+    width: 100%;  /* que ocupen todo el ancho */
+    margin: 0 auto;
+  }
+
+  .noticia-top {
+    flex-direction: column; /* título arriba, imagen abajo */
+    align-items: flex-start;
+  }
+
+  .noticia-top img {
+    width: 100%;
+    height: auto;  /* que no se deforme en pantallas pequeñas */
+  }
+
+  .noticias-laterales {
+    max-height: unset; /* quitar límite de altura en móvil */
+    border-left: none;
+    padding-right: 0;
+  }
+
+  .modal-content {
+    width: 90%;   /* ventana modal más ancha en móviles */
+    max-width: none;
+  }
+
+  #btnInicio {
+    bottom: 10px;
+    right: 10px;
+    padding: 10px 14px;
+    font-size: 12px;
+  }
+}
+
+  </style>
+</head>
+<body>
+
+  <div class="contenedor-noticia">
+    <h1>Piromusical de la Mercè 2025: Estopa escull la música i el cel s’il·lumina a les 22:00</h1>
+
+    <!-- Imagen alineada a la izquierda -->
+    <img src="https://barcelonahacks.com/wp-content/uploads/2025/05/la-merce-festival-barcelona-cover.jpg" 
+         alt="La Mercè 2025" class="imagen-noticia">
+ 
+  <p>El moment de tancament de les festes de La Mercè 2025 serà un espectacle que barrejarà llum, foc i música sincronitzada: el piromusical. Segons Europa FM, l’esdeveniment tindrà lloc el diumenge 28 a les 22:00 h davant del Museu Nacional d’Art de Catalunya, a l’avinguda de Maria Cristina, just al so del retorn de la Font Màgica de Montjuïc. És una cita que molts marquen al calendari perquè no només celebra la festa, sinó que crea un moment màgic que uneix la ciutat sota el mateix cel</p>
+  <p>El plus d’aquesta edició és que la banda sonora no serà aleatòria, sinó que l’ha escollida Estopa. Els germans Muñoz no tocaran en directe, però han seleccionat temes que volen que connectin amb el públic i que reflecteixin una atmosfera festiva i emotiva. Entre les peces previstes hi ha la seva col·laboració Camila amb The Tyets, i fragments de cançons que consideren cabdals en les seves inspiracions: des de Los Chichos fins a Albert Pla i Extremoduro. La seva meta? Que la música sigui el fil conductor del que les explosions visuals expressin</p>
+  <p>L’espectacle durarà uns 30 minuts, i cada moment estarà pensat perquè focs, música i llums es sincronitzin amb ritme i intensitat. Segons diverses previsions i mitjans com Los40, es recomana arribar amb antelació, ja que l’avinguda de Maria Cristina i zones al voltant esdevenen punts massius de concentració. També es pot optar per punts alternatius amb bona visibilitat: les escales del MNAC, miradors de Montjuïc, terrasses d’hotels pròxims o fins i tot punts elevats del barri de Poble-Sec, segons sigui l’ocasió.</p>
+  <p>Tot i que Estopa no tocarà l’espectacle en viu, han deixat clar que han assumit el paper de comissaris musicals: han triat, meditat i seleccionat amb cura cada fragment i les transicions per garantir que cadascuna de les explosions sigui reforçada per una atmosfera sonora. En la presentació de les festes de La Mercè ja havien dit que “música pureta” de molts artistes que ells valoren són part del repertori, i que no volien repetir un espectacle previs amb una música genèrica, sinó que volien que l’ambient fos propi i reconeixible.</p>
+  <p>Aquesta nit serà per molts un moment per compartir: fer fotos, vídeos, gravar l’ambient i publicar-ho a les xarxes perquè qui no hi pugui ser visqui una mica la màgia. Per a joves, la combinació de música triada, pirotècnia i espai urbà serà una parada emocional: no sols mirar el cel, sinó viure’l. I si vols, puc preparar-te una versió curta i virable per Instagram o TikTok perquè la puguis compartir fàcilment amb els amics.</p>
+  <p><i>Notícia inspirada en <a href="https://www.europafm.com/noticias/musica/piromusical-merce-donde-que-hora-ver-fuegos-artificiales-musica-elegida-estopa_2025092868d946c93ce0ad1de8853cb4.html" target="_blank">Europa FM</a>, redactada per Laia Caballé</i></p>
+  </div>
+
+
+
+</body>
+</html>
